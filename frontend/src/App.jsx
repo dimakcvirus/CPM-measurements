@@ -5,7 +5,7 @@ import {Footer} from "./pages/foter/Footer";
 import {Registration} from "./pages/registration/registration";
 import {Autorization} from "./pages/autorization/Autorization";
 import {Todos} from './pages/Todos/Todos'
-import {AddTask} from "./pages/addTask/addTask";
+import {useState} from "react";
 
 const Div = styled.div`
     background-color: aqua;
@@ -21,16 +21,29 @@ const AppColumn = styled.div`
 `;
 
 function App() {
+    const [isAddTaskOpen, setIsAddTaskOpen] = useState(false)// состояние на видимость попапа создание таски
+    const [buttonBlock, setButtonBlock] = useState(false) // состояние на блокировку создание таски
+
+    //функция на изменения состояния блкировки кнопки
+    const addButtonBlock = () =>{
+        setButtonBlock(prev =>!prev)
+    }
+    // функция на изменения состояния видимости попапа таски
+    const visibleAddTask = ()=>{
+        setIsAddTaskOpen(prev =>!prev)
+        addButtonBlock()
+    }
+
     return (
         <AppColumn>
-            <Header/>
+            <Header  onOpenAddTask={visibleAddTask}  buttonBlock={buttonBlock} addButtonBlock={addButtonBlock}  />
             <i className="fa fa-thermometer-quarter" aria-hidden="true"></i>
             <Div>test</Div>
             <Routes>
                 <Route path='/' element={<Autorization/>}/>
                 <Route path='/register' element={<Registration/>}/>
-                <Route path='/todos' element={<Todos/>}/>
-                <Route path='/addTask' element={<AddTask/>}/>
+                <Route path='/todos' element={<Todos onOpenAddTask={visibleAddTask} addButtonBlock={addButtonBlock} isAddTaskState={isAddTaskOpen} />}/>
+                {/*<Route path='/addTask' element={<AddTask/>}/>*/}
             </Routes>
             <Footer/>
         </AppColumn>

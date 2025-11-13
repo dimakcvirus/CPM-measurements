@@ -3,29 +3,38 @@ import {Input} from "../../components/input/input";
 import {useForm} from "react-hook-form";
 import * as yup from "yup";
 import {yupResolver} from "@hookform/resolvers/yup";
+import {request} from "../../utils/request";
+import {useSelector} from "react-redux";
 
 const addTaskSchema = yup.object({
     counterparty: yup.string().required("Заполните Контрагента"),
     phone: yup.string(),
     address: yup.string().required("Заполните Адрес"),
-    dateOfMeasurement: yup.string().required("Заполните дату Замера"),
+    measurementDate: yup.string().required("Заполните дату Замера"),
     comment: yup.string(),
-    measurer: yup.string(),
+    surveyor: yup.string(),
 })
 
 
-const AddTaskContainer = ({calassName}) => {
+const AddTaskContainer = ({className,onOpenAddTask}) => {
+    const currentUser = useSelector(state=> state.user.login)
     const {register, handleSubmit, reset, formState: {errors},} = useForm({resolver: yupResolver(addTaskSchema)})
     // const onSubmit = ({counterparty, phone, address, dateOfMeasurement, comment, measurer,}) => {
     //     console.log(phone, address, comment)
     // }
-    const onSubmit=(data)=>{
-        console.log(data)
+    const onSubmit= async (data)=>{
+        const newTask = {
+            ...data,
+            manager:currentUser
+        }
+        const result = await request("/todos", "POST", newTask)
+        onOpenAddTask()
+        console.log(data,"result",result)
     }
-    return (<form onSubmit={handleSubmit(onSubmit)}>
-        <h1></h1>
-        <div>
-            <div>
+    return (<form onSubmit={handleSubmit(onSubmit)} className={className}>
+        <h1>Создание</h1>
+        <div className='groupContainer'>
+            <div >
                 <div>
                     <p>Контрагент</p>
                     <Input {...register('counterparty')}/>
@@ -43,7 +52,7 @@ const AddTaskContainer = ({calassName}) => {
             <div>
                 <div>
                     <p>Дата замера</p>
-                    <Input {...register('dateOfMeasurement')}/>
+                    <Input {...register('measurementDate')}/>
                 </div>
                 <div>
                     <p>Комментарий</p>
@@ -51,7 +60,7 @@ const AddTaskContainer = ({calassName}) => {
                 </div>
                 <div>
                     <p>Замерщик</p>
-                    <Input {...register('measurer')}/>
+                    <Input {...register('surveyor')}/>
                 </div>
             </div>
         </div>
@@ -63,5 +72,23 @@ const AddTaskContainer = ({calassName}) => {
 
 
 export const AddTask = styled(AddTaskContainer)`
+    position: fixed;
+    top: 25%;
+    left: 25%;
+    width: 50%;
+    height: 50%;
+    background-color: rgba(0,0,0,0.5); /* полупрозрачный фон */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
 
+.groupContainer {
+display: flex;
+    gap: 5%;
+}
+    button {
+        margin-top: 20px; /* отступ от блоков выше */
+        align-self: center; /* по центру горизонтально */
+    }
 `
+

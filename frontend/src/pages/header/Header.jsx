@@ -1,6 +1,34 @@
 import {useSelector} from "react-redux";
 import styled from "styled-components";
+import {useState} from "react";
 
+
+
+export const Header = ({onOpenAddTask, buttonBlock,}) => {
+    const user = useSelector(state => state.user);
+
+    console.log('user',user, buttonBlock)
+    return (
+        <Container>
+            <LogoBlock>
+                <Logo src="../../../i.jpeg" alt="logo" />
+                <LogoText>
+                    Замер <br />-<br />
+                    Task
+                </LogoText>
+            </LogoBlock>
+            <div>Технология замеров</div>
+            {user.login ? ( <RightContent>
+                <button disabled={buttonBlock} onClick={onOpenAddTask}>Создать</button>
+                <NameGroup>
+                    <div>{user.login}</div>
+                </NameGroup>
+                <button>выйти</button>
+            </RightContent> ):null}
+
+        </Container>
+    );
+};
 
 const Container = styled.div`
     display: flex;
@@ -36,27 +64,3 @@ const NameGroup = styled.div`
     padding: 0 20px;
     text-align: center;
 `;
-export const Header = () => {
-    const user = useSelector(state => state.user);
-    console.log('user',user)
-    return (
-        <Container>
-            <LogoBlock>
-                <Logo src="../../../i.jpeg" alt="logo" />
-                <LogoText>
-                    Замер <br />-<br />
-                    Task
-                </LogoText>
-            </LogoBlock>
-            <div>Технология замеров</div>
-            {user.login ? ( <RightContent>
-                <button>Создать</button>
-                <NameGroup>
-                    <div>{user.login}</div>
-                </NameGroup>
-                <button>выйти</button>
-            </RightContent> ):null}
-
-        </Container>
-    );
-};

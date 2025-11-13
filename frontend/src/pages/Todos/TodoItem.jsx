@@ -1,9 +1,9 @@
+import moment from "moment";
 export const TodoItem = ({item})=>{
 
 return(
         <tr>
-            <td>{item.number}</td>
-            <td>{item.date}</td>
+            <td>{moment(item.createdAt).format('DD.MM.YYYY')}</td>
             <td>{item.counterparty}</td>
             <td>{item.surveyor}</td>
             <td>{item.comment}</td>

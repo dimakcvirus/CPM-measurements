@@ -3,8 +3,9 @@ import {request} from "../../utils/request";
 import {setUser} from "../../store/actions";
 import {TodoItem} from "./TodoItem";
 import styled from "styled-components";
+import {AddTask} from "../addTask/addTask";
 
-const TodosContainer = ({className}) => {
+const TodosContainer = ({className, onOpenAddTask, isAddTaskState }) => {
     const [tasks, setTasks] = useState([])
     useEffect(() => {
         async function fetchData() {
@@ -14,32 +15,36 @@ const TodosContainer = ({className}) => {
 
         fetchData()
     }, [])
-    console.log(tasks)
-    return (<table className={className}>
-        <thead>
-        <tr>
-            <td>№</td>
-            <td>Дата</td>
-            <td>контрагент</td>
-            <td>Замерщик</td>
-            <td>Коментарий</td>
-            <td>Менеджер</td>
-            <td>Телефон</td>
-            <td>Адрес</td>
-            <td>Дата замера</td>
-        </tr>
+    console.log(tasks,isAddTaskState)
+    return (
+        <>
+            <table className={className}>
+                <thead>
+                <tr>
+                    <td>Дата</td>
+                    <td>контрагент</td>
+                    <td>Замерщик</td>
+                    <td>Коментарий</td>
+                    <td>Менеджер</td>
+                    <td>Телефон</td>
+                    <td>Адрес</td>
+                    <td>Дата замера</td>
+                </tr>
+                </thead>
+                <tbody>
+                {tasks.map((item) => (
+                    <TodoItem key={item._id} item={item}/>
+                ))}
+                </tbody>
+            </table>
+            {isAddTaskState && <AddTask onOpenAddTask={onOpenAddTask} />}
+        </>
+    )
 
-        </thead>
-<tbody>
-{tasks.map((item) => (
-    <TodoItem key={item._id} item={item} />
-))}
-</tbody>
-    </table>)
 }
 export const Todos = styled(TodosContainer)`
-        width: 100%;
-        border-collapse: collapse;
+    width: 100%;
+    border-collapse: collapse;
 
     td {
         border: 1px solid #ccc;

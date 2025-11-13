@@ -7,7 +7,7 @@ const authorized = require(
     "./middlewares/authorized"
 )
 const { register, authorize } = require("./controllers/user");
-
+const { addTask} = require("./controllers/todos")
 
 
 const port = 3001;
@@ -43,6 +43,15 @@ app.get('/api/todos',async (request,response)=>{
     const todos = await Task.find()
     console.log(todos)
    response.json(todos)
+})
+
+app.post('/api/todos', async (request, response)=>{
+  try {
+     await addTask(request.body);
+    response.json({ message: "добавлен"  });
+  } catch (e) {
+    response.status(500).json({ message: e.message });
+  }
 })
 async function startApp() {
   try {
