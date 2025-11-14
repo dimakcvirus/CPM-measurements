@@ -1,18 +1,32 @@
 import {useEffect, useState} from 'react';
 import {request} from "../../utils/request";
-import {setUser} from "../../store/actions";
+import { logout} from "../../store/actions";
 import {TodoItem} from "./TodoItem";
 import styled from "styled-components";
 import {AddTask} from "../addTask/addTask";
+import {useNavigate} from "react-router";
+import {useDispatch} from "react-redux";
+
 
 const TodosContainer = ({className, onOpenAddTask, isAddTaskState }) => {
     const [tasks, setTasks] = useState([])
+    const navigate = useNavigate()
+    const dispatch = useDispatch()
     useEffect(() => {
         async function fetchData() {
-            const result = await request("/todos", "GET")
-            setTasks(result)
+            try {
+                const result = await request("/todos", "GET")
+                setTasks(result)
+            } catch (err){
+                console.error('Ошибка запроса:', err.message);
+                if(err.status === 401){
+                    dispatch(logout())
+                    sessionStorage.removeItem('userData')
+                    console.log('Не авторизован')
+                    navigate('/')
+                }
+            }
         }
-
         fetchData()
     }, [])
     console.log(tasks,isAddTaskState)

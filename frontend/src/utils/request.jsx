@@ -12,7 +12,9 @@ export async function request(url, method = 'GET', data) {
     } catch {}
 
     if (!res.ok) {
-        throw new Error(result?.message || `Ошибка ${res.status}`);
+        const error = new Error(result?.message || `Ошибка ${res.status}`);
+        error.status = res.status;
+        throw error;
     }
 
     return result;

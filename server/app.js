@@ -1,4 +1,3 @@
-
 const express = require("express");
 const mongoose = require("mongoose");
 const mapUser = require('./helpers/mapUser')
@@ -9,10 +8,11 @@ const authorized = require(
 const { register, authorize } = require("./controllers/user");
 const { addTask} = require("./controllers/todos")
 
-
+const cookieParser = require('cookie-parser');
 const port = 3001;
 const app = express();
 
+app.use(cookieParser())
 app.use(express.json()); //по умолчанию express не может работать с json нужно написать это что бы он мог расшифровывать
 
 //региистрация
@@ -32,14 +32,14 @@ app.post("/api/register", async (request, response) => {
 app.post("/api/", async (request, response) => {
   try {
     const {user,token} = await authorize(request.body.login, request.body.password);
-    response.cookie("token", token,{httpOnly:true})
+    response.cookie("token", token,{httpOnly:true,})
     .send({user:mapUser(user)})
   } catch (e) {
     response.status(500).json({ message: e.message });
   }
 });
 //вход и получения задач
-app.get('/api/todos',async (request,response)=>{
+app.get('/api/todos',authorized,async (request,response)=>{
     const todos = await Task.find()
     console.log(todos)
    response.json(todos)

@@ -5,25 +5,23 @@ import {Footer} from "./pages/foter/Footer";
 import {Registration} from "./pages/registration/registration";
 import {Autorization} from "./pages/autorization/Autorization";
 import {Todos} from './pages/Todos/Todos'
-import {useState} from "react";
+import {useEffect, useState} from "react";
+import {useDispatch} from "react-redux";
+import {setUser} from "./store/actions";
 
-const Div = styled.div`
-    background-color: aqua;
-`;
-
-const AppColumn = styled.div`
-    width: 1000px;
-    display: flex;
-    justify-content: space-evenly;
-    flex-wrap: nowrap;
-    flex-direction: column;
-    margin: 0 auto;
-`;
 
 function App() {
     const [isAddTaskOpen, setIsAddTaskOpen] = useState(false)// состояние на видимость попапа создание таски
     const [buttonBlock, setButtonBlock] = useState(false) // состояние на блокировку создание таски
+    const dispatch = useDispatch();
 
+useEffect(()=>{
+    const userData = sessionStorage.getItem('userData')
+    const user = JSON.parse(userData)
+console.log('session',user)
+dispatch(setUser(user))
+
+},[])
     //функция на изменения состояния блкировки кнопки
     const addButtonBlock = () =>{
         setButtonBlock(prev =>!prev)
@@ -52,3 +50,15 @@ function App() {
 }
 
 export default App;
+const Div = styled.div`
+    background-color: aqua;
+`;
+
+const AppColumn = styled.div`
+    width: 1000px;
+    display: flex;
+    justify-content: space-evenly;
+    flex-wrap: nowrap;
+    flex-direction: column;
+    margin: 0 auto;
+`;
