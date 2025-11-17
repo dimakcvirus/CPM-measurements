@@ -1,10 +1,11 @@
 import styled from 'styled-components'
 import {Input} from "../../components/input/input";
 import {useForm} from "react-hook-form";
+import { addTodos} from "../../store/actions/addTask";
 import * as yup from "yup";
 import {yupResolver} from "@hookform/resolvers/yup";
 import {request} from "../../utils/request";
-import {useSelector} from "react-redux";
+import {useDispatch, useSelector} from "react-redux";
 
 const addTaskSchema = yup.object({
     counterparty: yup.string().required("Заполните Контрагента"),
@@ -16,7 +17,8 @@ const addTaskSchema = yup.object({
 })
 
 
-const AddTaskContainer = ({className,onOpenAddTask}) => {
+const AddTaskContainer = ({className,onOpenAddTask, }) => {
+    const dispatch = useDispatch()
     const currentUser = useSelector(state=> state.user.login)
     const {register, handleSubmit, reset, formState: {errors},} = useForm({resolver: yupResolver(addTaskSchema)})
     // const onSubmit = ({counterparty, phone, address, dateOfMeasurement, comment, measurer,}) => {
@@ -28,6 +30,7 @@ const AddTaskContainer = ({className,onOpenAddTask}) => {
             manager:currentUser
         }
         const result = await request("/todos", "POST", newTask)
+        dispatch(addTodos(result))
         onOpenAddTask()
         console.log(data,"result",result)
     }

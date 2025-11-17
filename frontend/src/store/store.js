@@ -2,12 +2,13 @@ import {combineReducers, createStore} from 'redux';
 
 
 import {
-    userReducer
+    userReducer, todosReducer
 } from "./reducers";
 
-//combineReducers- объеденяет все редюсеры в один 
+//combineReducers- объеденяет все редюсеры в один
 const reducer = combineReducers({
     user:userReducer,
+    todo:todosReducer,
 })
 export const store = createStore(
     reducer,

@@ -1,22 +1,27 @@
 import {useEffect, useState} from 'react';
 import {request} from "../../utils/request";
-import { logout} from "../../store/actions";
+import { logout,} from "../../store/actions";
+import {fetchTodos} from '../../store/actions/fetchTodos'
 import {TodoItem} from "./TodoItem";
 import styled from "styled-components";
 import {AddTask} from "../addTask/addTask";
 import {useNavigate} from "react-router";
-import {useDispatch} from "react-redux";
+import {useDispatch, useSelector} from "react-redux";
 
 
 const TodosContainer = ({className, onOpenAddTask, isAddTaskState }) => {
-    const [tasks, setTasks] = useState([])
+    // const [tasks, setTasks] = useState([]) старый вариант отображения
     const navigate = useNavigate()
     const dispatch = useDispatch()
+
+    const todos = useSelector(state => state.todo);
     useEffect(() => {
         async function fetchData() {
             try {
                 const result = await request("/todos", "GET")
-                setTasks(result)
+console.log('test',result)
+                // setTasks(result)
+                dispatch(fetchTodos(result))
             } catch (err){
                 console.error('Ошибка запроса:', err.message);
                 if(err.status === 401){
@@ -29,7 +34,6 @@ const TodosContainer = ({className, onOpenAddTask, isAddTaskState }) => {
         }
         fetchData()
     }, [])
-    console.log(tasks,isAddTaskState)
     return (
         <>
             <table className={className}>
@@ -46,15 +50,14 @@ const TodosContainer = ({className, onOpenAddTask, isAddTaskState }) => {
                 </tr>
                 </thead>
                 <tbody>
-                {tasks.map((item) => (
+                {todos.map((item) => (
                     <TodoItem key={item._id} item={item}/>
                 ))}
                 </tbody>
             </table>
-            {isAddTaskState && <AddTask onOpenAddTask={onOpenAddTask} />}
+            {isAddTaskState && <AddTask /*setTasks={setTasks}*/ onOpenAddTask={onOpenAddTask} />}
         </>
     )
-
 }
 export const Todos = styled(TodosContainer)`
     width: 100%;

@@ -47,7 +47,8 @@ app.get('/api/todos',authorized,async (request,response)=>{
 
 app.post('/api/todos', async (request, response)=>{
   try {
-     await addTask(request.body);
+    const newTodo = await addTask(request.body);
+     response.send(newTodo)
     response.json({ message: "добавлен"  });
   } catch (e) {
     response.status(500).json({ message: e.message });
