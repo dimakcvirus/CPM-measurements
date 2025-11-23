@@ -1,13 +1,11 @@
-import {useSelector} from "react-redux";
+import { useSelector } from "react-redux";
 import styled from "styled-components";
-import {useState} from "react";
+import { useState } from "react";
 
+export const Header = ({ onOpenAddTask, buttonBlock }) => {
+    const user = useSelector((state) => state.user);
 
-
-export const Header = ({onOpenAddTask, buttonBlock,}) => {
-    const user = useSelector(state => state.user);
-
-    console.log('user',user, buttonBlock)
+    console.log("user", user, buttonBlock);
     return (
         <Container>
             <LogoBlock>
@@ -18,14 +16,17 @@ export const Header = ({onOpenAddTask, buttonBlock,}) => {
                 </LogoText>
             </LogoBlock>
             <div>Технология замеров</div>
-            {user.login ? ( <RightContent>
-                <button disabled={buttonBlock} onClick={onOpenAddTask}>Создать</button>
-                <NameGroup>
-                    <div>{user.login}</div>
-                </NameGroup>
-                <button>выйти</button>
-            </RightContent> ):null}
-
+            {user.login ? (
+                <RightContent>
+                    <button disabled={buttonBlock} onClick={onOpenAddTask}>
+                        Создать
+                    </button>
+                    <NameGroup>
+                        <div>{user.login}</div>
+                    </NameGroup>
+                    <button>выйти</button>
+                </RightContent>
+            ) : null}
         </Container>
     );
 };

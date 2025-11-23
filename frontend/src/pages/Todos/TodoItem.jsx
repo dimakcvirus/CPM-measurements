@@ -1,9 +1,16 @@
 import moment from "moment";
-export const TodoItem = ({item})=>{
+import {useNavigate} from "react-router";
 
-return(
-        <tr>
-            <td>{moment(item.createdAt).format('DD.MM.YYYY')}</td>
+
+export const TodoItem = ({ item }) => {
+    const navigate  = useNavigate()
+    const onClick = (item)=>{
+        console.log()
+        navigate(`/todo/${item._id}`)
+    }
+    return (
+        <tr onClick={()=>onClick(item)}>
+            <td>{moment(item.createdAt).format("DD.MM.YYYY")}</td>
             <td>{item.counterparty}</td>
             <td>{item.surveyor}</td>
             <td>{item.comment}</td>
@@ -12,7 +19,5 @@ return(
             <td>{item.address}</td>
             <td>{item.measurementDate}</td>
         </tr>
-
-
-)
-}
+    );
+};

@@ -5,6 +5,7 @@ const Task = require('./models/Task')
 const authorized = require(
     "./middlewares/authorized"
 )
+const uploadFile = require("./middlewares/savedFile")
 const { register, authorize } = require("./controllers/user");
 const { addTask} = require("./controllers/todos")
 
@@ -14,7 +15,7 @@ const app = express();
 
 app.use(cookieParser())
 app.use(express.json()); //по умолчанию express не может работать с json нужно написать это что бы он мог расшифровывать
-
+app.use('/uploads', express.static('uploads'));//что бы изображения были доступны по ссылке
 //региистрация
 app.post("/api/register", async (request, response) => {
   try {
@@ -54,6 +55,30 @@ app.post('/api/todos', async (request, response)=>{
     response.status(500).json({ message: e.message });
   }
 })
+// загрузка изображения на сервер
+app.post('/api/todo/:id/upload',uploadFile, async (req, res) => {
+  const { comment } = req.body;
+
+  // Если есть файл
+  let fileUrl = null;
+  if (req.file) {
+    fileUrl = `/uploads/${req.params.id}/${req.file.filename}`;
+  }
+
+  const updatedTodo = await Task.findByIdAndUpdate(
+      req.params.id,
+      {
+        // Добавляем ссылку на файл, если есть
+        ...(fileUrl ? { $push: { images: fileUrl } } : {}),
+        // Добавляем комментарий, если есть
+        ...(comment ? { $push: { comments: comment } } : {})
+      },
+      { new: true }
+  );
+
+  res.json({ message: "Данные обновлены", fileUrl, comment, updatedTodo });
+});
+
 async function startApp() {
   try {
     await mongoose.connect(
@@ -66,5 +91,4 @@ async function startApp() {
     console.log(e);
   }
 }
-
 startApp();

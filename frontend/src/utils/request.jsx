@@ -1,7 +1,7 @@
 //кастомный хелпер для запросов на сервер
-export async function request(url, method = 'GET', data) {
+export async function request(url, method = "GET", data) {
     const res = await fetch(`/api${url}`, {
-        headers: { 'Content-Type': 'application/json' },
+        headers: { "Content-Type": "application/json" },
         method,
         body: data ? JSON.stringify(data) : undefined,
     });
