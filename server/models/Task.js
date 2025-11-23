@@ -1,5 +1,11 @@
 const mongoose = require('mongoose')
 
+const CommentSchema = new mongoose.Schema({
+    text: {type: String, required: true},
+    author: {type: String, required: true},
+    createdAt: {type: Date, default: Date.now}
+}, {_id: true});
+
 const TodoSchema = new mongoose.Schema({
     counterparty: {type: String, required: true},
     phone: {type: String, required: true},
@@ -9,7 +15,7 @@ const TodoSchema = new mongoose.Schema({
     surveyor: {type: String},
     manager: {type: String,},
     images: {type: [String], default: []},
-    comments: {type: [String], default: []},
+    comments: {type: [CommentSchema], default: []},
 }, {timestamps: true})
 
 

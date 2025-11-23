@@ -1,10 +1,21 @@
-import { useSelector } from "react-redux";
+import { useSelector,useDispatch } from "react-redux";
+import {useNavigate} from "react-router";
 import styled from "styled-components";
+import {logout, setUser} from "../../store/actions";
+import {request} from "../../utils/request";
 import { useState } from "react";
 
 export const Header = ({ onOpenAddTask, buttonBlock }) => {
     const user = useSelector((state) => state.user);
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
 
+    const handleLogout = () => {
+        request('/logout', "POST")
+        dispatch(logout()); // очищаем пользователя в Redux
+        sessionStorage.clear();
+        navigate("/"); // перенаправление на страницу входа
+    };
     console.log("user", user, buttonBlock);
     return (
         <Container>
@@ -24,7 +35,7 @@ export const Header = ({ onOpenAddTask, buttonBlock }) => {
                     <NameGroup>
                         <div>{user.login}</div>
                     </NameGroup>
-                    <button>выйти</button>
+                    <button onClick={handleLogout}>выйти</button>
                 </RightContent>
             ) : null}
         </Container>
@@ -36,7 +47,6 @@ const Container = styled.div`
     justify-content: space-between; /* центрируем по горизонтали */
     align-items: center;
     height: 100px;
-    border: solid 1px red;
     padding: 0 20px;
 `;
 

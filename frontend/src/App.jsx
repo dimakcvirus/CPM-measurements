@@ -5,22 +5,19 @@ import { Footer } from "./pages/foter/Footer";
 import { Registration } from "./pages/registration/registration";
 import { Autorization } from "./pages/autorization/Autorization";
 import { Todos } from "./pages/Todos/Todos";
-import { useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
-import { setUser } from "./store/actions";
+import { useState } from "react";
 import {Todo} from "./pages/todo/todo";
+import {TodoEdit} from "./pages/todo/todoEdit";
+import { PrivateRoute } from "./components/PrivateRoute/PrivateRoute";
+import { useAuth } from "./hooks/useAuth";
+
 
 function App() {
     const [isAddTaskOpen, setIsAddTaskOpen] = useState(false); // состояние на видимость попапа создание таски
     const [buttonBlock, setButtonBlock] = useState(false); // состояние на блокировку создание таски
-    const dispatch = useDispatch();
-
-    useEffect(() => {
-        const userData = sessionStorage.getItem("userData");
-        const user = JSON.parse(userData);
-        console.log("session", user);
-        dispatch(setUser(user));
-    }, []);
+    
+    // Используем кастомный хук для авторизации
+    useAuth();
     //функция на изменения состояния блкировки кнопки
     const addButtonBlock = () => {
         setButtonBlock((prev) => !prev);
@@ -38,22 +35,23 @@ function App() {
                 buttonBlock={buttonBlock}
                 addButtonBlock={addButtonBlock}
             />
-            <i className="fa fa-thermometer-quarter" aria-hidden="true"></i>
-            <Div>test</Div>
             <Routes>
                 <Route path="/" element={<Autorization />} />
                 <Route path="/register" element={<Registration />} />
                 <Route
                     path="/todos"
                     element={
+                        <PrivateRoute>
                         <Todos
                             onOpenAddTask={visibleAddTask}
                             addButtonBlock={addButtonBlock}
                             isAddTaskState={isAddTaskOpen}
                         />
+                        </PrivateRoute>
                     }
                 />
-                <Route path='/todo/:id' element={<Todo/>}/>
+                <Route path='/todo/:id' element={    <PrivateRoute><Todo/></PrivateRoute>}/>
+                <Route path='/todo/:id/edit' element={    <PrivateRoute><TodoEdit/></PrivateRoute>}/>
                 {/*<Route path='/addTask' element={<AddTask/>}/>*/}
             </Routes>
             <Footer />
@@ -62,15 +60,13 @@ function App() {
 }
 
 export default App;
-const Div = styled.div`
-    background-color: aqua;
-`;
 
 const AppColumn = styled.div`
-    width: 1000px;
+    width: 100%;
+    max-width: 1200px;
     display: flex;
-    justify-content: space-evenly;
-    flex-wrap: nowrap;
     flex-direction: column;
     margin: 0 auto;
+    padding: 0 20px;
+    min-height: 100vh;
 `;

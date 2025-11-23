@@ -56,8 +56,9 @@ app.post('/api/todos', async (request, response)=>{
   }
 })
 // загрузка изображения на сервер
-app.post('/api/todo/:id/upload',uploadFile, async (req, res) => {
+app.post('/api/todo/:id/upload',uploadFile, authorized, async (req, res) => {
   const { comment } = req.body;
+  const author = req.user.login; // Получаем имя автора из middleware authorized
 
   // Если есть файл
   let fileUrl = null;
@@ -65,20 +66,73 @@ app.post('/api/todo/:id/upload',uploadFile, async (req, res) => {
     fileUrl = `/uploads/${req.params.id}/${req.file.filename}`;
   }
 
+  const updateData = {};
+  
+  // Добавляем ссылку на файл, если есть
+  if (fileUrl) {
+    updateData.$push = { images: fileUrl };
+  }
+  
+  // Добавляем комментарий с автором, если есть
+  if (comment && author) {
+    const commentObj = {
+      text: comment,
+      author: author,
+      createdAt: new Date()
+    };
+    if (updateData.$push) {
+      updateData.$push.comments = commentObj;
+    } else {
+      updateData.$push = { comments: commentObj };
+    }
+  }
+
   const updatedTodo = await Task.findByIdAndUpdate(
       req.params.id,
-      {
-        // Добавляем ссылку на файл, если есть
-        ...(fileUrl ? { $push: { images: fileUrl } } : {}),
-        // Добавляем комментарий, если есть
-        ...(comment ? { $push: { comments: comment } } : {})
-      },
+      updateData,
       { new: true }
   );
-
-  res.json({ message: "Данные обновлены", fileUrl, comment, updatedTodo });
+  res.json({ message: "Данные обновлены", fileUrl, comment: comment ? { text: comment, author } : null, updatedTodo });
 });
 
+// Удаление комментария
+app.delete('/api/todo/:id/comment/:commentId', authorized, async (req, res) => {
+  try {
+    const { id, commentId } = req.params;
+    
+    const updatedTodo = await Task.findByIdAndUpdate(
+      id,
+      { $pull: { comments: { _id: commentId } } },
+      { new: true }
+    );
+    
+    if (!updatedTodo) {
+      return res.status(404).json({ message: "Задача не найдена" });
+    }
+    
+    res.json({ message: "Комментарий удален", updatedTodo });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+//Редактирование таски
+app.put('/api/todo/:id/edit',async (req,res)=>{
+  const updateTask = await Task.findByIdAndUpdate(
+      req.params.id,
+      req.body,            // данные из формы
+      { new: true }        // вернуть обновлённый объект
+  );
+  res.json(updateTask);
+})
+
+app.delete('/api/todo/:id', async (req,res)=>{
+  await Task.findByIdAndDelete(req.params.id);
+  res.json({ message: "Удалено" });
+})
+app.post("/api/logout", (req, res) => {
+  res.cookie("token", "", { httpOnly: true, expires: new Date(0) });
+  res.status(200).json({ message: "Logged out" });
+});
 async function startApp() {
   try {
     await mongoose.connect(

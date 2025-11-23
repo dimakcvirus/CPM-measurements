@@ -24,12 +24,32 @@ export const todosReducer = (state = initialState, action) => {
                 if(task._id === action.payload.id){
                     return{
                         ...task,
-                        comments:[...task.comments, action.payload.comments]
+                        comments:[...task.comments, action.payload.comment]
                     }
                 }
                 return  task
             })
         }
+        case ACTION_TYPE.DELETE_COMMENT:{
+            return state.map((task)=>{
+                if(task._id === action.payload.taskId){
+                    return{
+                        ...task,
+                        comments: task.comments.filter(
+                            comment => comment._id !== action.payload.commentId
+                        )
+                    }
+                }
+                return  task
+            })
+        }
+        case ACTION_TYPE.UPDATE_TODO:
+            return state.map(item =>
+                item._id === action.payload._id ? action.payload : item
+            );
+        case ACTION_TYPE.DELETE_TASK:
+            return state.filter(item => item._id !== action.payload);
+
         default:
             return state; // обязательно!
     }

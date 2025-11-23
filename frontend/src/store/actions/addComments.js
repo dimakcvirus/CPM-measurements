@@ -2,9 +2,9 @@ import { ACTION_TYPE } from "./action-type"; //импортируем модел
 
 //создаем функцию которая будет передовать в редакс данные
 
-export const addComments = (id,comments) => ({
+export const addComments = (id, comment) => ({
     type: ACTION_TYPE.ADD_COMMENTS,
-    payload: { id, comments },
+    payload: { id, comment },
 
 });
 

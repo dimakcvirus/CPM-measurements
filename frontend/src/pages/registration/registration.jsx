@@ -101,10 +101,54 @@ export const Registration = styled(RegistrationComponent)`
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 200px);
+    padding: 20px;
+
+    h2 {
+        margin: 0 0 20px 0;
+        color: #333;
+        font-size: 24px;
+    }
 
     form {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 15px;
+        width: 100%;
+        max-width: 400px;
+        padding: 30px;
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    input {
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: border-color 0.2s;
+        
+        &:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+    }
+    
+    button {
+        padding: 12px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        
+        &:hover {
+            background-color: #0056b3;
+        }
     }
 `;

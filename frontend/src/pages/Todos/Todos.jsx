@@ -1,58 +1,55 @@
-import { useEffect, useState } from "react";
-import { request } from "../../utils/request";
-import { logout } from "../../store/actions";
-import { fetchTodos } from "../../store/actions/fetchTodos";
 import { TodoItem } from "./TodoItem";
 import styled from "styled-components";
 import { AddTask } from "../addTask/addTask";
-import { useNavigate } from "react-router";
-import { useDispatch, useSelector } from "react-redux";
+import { useTodos } from "../../hooks/useTodos";
+import { Loader } from "../../components/loader/loader";
 
 const TodosContainer = ({ className, onOpenAddTask, isAddTaskState }) => {
-    // const [tasks, setTasks] = useState([]) старый вариант отображения
-    const navigate = useNavigate();
-    const dispatch = useDispatch();
+    // Используем кастомный хук для загрузки задач
+    const { todos, loading, error } = useTodos();
 
-    const todos = useSelector((state) => state.todo);
-    useEffect(() => {
-        async function fetchData() {
-            try {
-                const result = await request("/todos", "GET");
-                console.log("test", result);
-                // setTasks(result)
-                dispatch(fetchTodos(result)); // отпрвлюя задачи в стор
-            } catch (err) {
-                console.error("Ошибка запроса:", err.message);
-                if (err.status === 401) {
-                    dispatch(logout());
-                    sessionStorage.removeItem("userData");
-                    console.log("Не авторизован");
-                    navigate("/");
-                }
-            }
-        }
+    // Показываем Loader во время загрузки
+    if (loading) {
+        return <Loader text="Загрузка задач..." />;
+    }
 
-        fetchData();
-    }, []);
+    // Показываем ошибку, если она есть
+    if (error) {
+        return (
+            <ErrorContainer>
+                <ErrorText>Ошибка: {error}</ErrorText>
+            </ErrorContainer>
+        );
+    }
+
     return (
-        <>
+        <TodosWrapper>
             <table className={className}>
                 <thead>
                     <tr>
-                        <td>Дата</td>
-                        <td>контрагент</td>
-                        <td>Замерщик</td>
-                        <td>Коментарий</td>
-                        <td>Менеджер</td>
-                        <td>Телефон</td>
-                        <td>Адрес</td>
-                        <td>Дата замера</td>
+                        <th>Дата</th>
+                        <th>Контрагент</th>
+                        <th>Замерщик</th>
+                        <th>Комментарий</th>
+                        <th>Менеджер</th>
+                        <th>Телефон</th>
+                        <th>Адрес</th>
+                        <th>Дата замера</th>
+                        <th>Действия</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {todos.map((item) => (
-                        <TodoItem key={item._id} item={item} />
-                    ))}
+                    {todos.length === 0 ? (
+                        <tr>
+                            <td colSpan="9" style={{ textAlign: "center", padding: "20px" }}>
+                                Нет задач
+                            </td>
+                        </tr>
+                    ) : (
+                        todos.map((item) => (
+                            <TodoItem key={item._id} item={item} />
+                        ))
+                    )}
                 </tbody>
             </table>
             {isAddTaskState && (
@@ -60,25 +57,68 @@ const TodosContainer = ({ className, onOpenAddTask, isAddTaskState }) => {
                     /*setTasks={setTasks}*/ onOpenAddTask={onOpenAddTask}
                 />
             )}
-        </>
+        </TodosWrapper>
     );
 };
+
+const TodosWrapper = styled.div`
+    width: 100%;
+    overflow-x: auto;
+    margin: 20px 0;
+`;
+
+const ErrorContainer = styled.div`
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+    background-color: #fee;
+    border: 1px solid #fcc;
+    border-radius: 8px;
+    margin: 20px 0;
+`;
+
+const ErrorText = styled.p`
+    color: #c33;
+    font-size: 16px;
+    margin: 0;
+`;
+
 export const Todos = styled(TodosContainer)`
     width: 100%;
     border-collapse: collapse;
+    min-width: 800px;
 
+    th,
     td {
-        border: 1px solid #ccc;
-        padding: 8px;
-        white-space: nowrap;
+        border: 1px solid #ddd;
+        padding: 12px;
+        text-align: left;
     }
 
-    thead {
-        background-color: #f1f1f1;
-        font-weight: bold;
+    th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+        color: #333;
+        position: sticky;
+        top: 0;
+        z-index: 10;
     }
 
-    tr:hover {
-        background-color: #f9f9f9;
+    tbody tr {
+        transition: background-color 0.2s;
+    }
+
+    tbody tr:hover {
+        background-color: #f5f5f5;
+        cursor: pointer;
+    }
+
+    tbody tr:nth-child(even) {
+        background-color: #fafafa;
+    }
+
+    tbody tr:nth-child(even):hover {
+        background-color: #f0f0f0;
     }
 `;

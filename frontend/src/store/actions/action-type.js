@@ -1,4 +1,5 @@
 //типа для redux
+
 export const ACTION_TYPE = {
     SET_USER: "SET_USER",
     LOGOUT: "LOGOUT",
@@ -8,4 +9,6 @@ export const ACTION_TYPE = {
     FETCH_TASK: "FETCH_TASK",
     ADD_IMAGE: "ADD_IMAGE",
     ADD_COMMENTS:"ADD_COMMENTS",
+    DELETE_COMMENT:"DELETE_COMMENT",
+    UPDATE_TODO:"UPDATE_TODO"
 };
