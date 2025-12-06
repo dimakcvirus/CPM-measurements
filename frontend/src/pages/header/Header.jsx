@@ -1,9 +1,10 @@
-import { useSelector,useDispatch } from "react-redux";
-import {useNavigate} from "react-router";
+import { useSelector, useDispatch } from "react-redux";
+import { useNavigate } from "react-router";
 import styled from "styled-components";
-import {logout, setUser} from "../../store/actions";
-import {request} from "../../utils/request";
+import { logout, setUser } from "../../store/actions";
+import { request } from "../../utils/request";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 export const Header = ({ onOpenAddTask, buttonBlock }) => {
     const user = useSelector((state) => state.user);
@@ -11,16 +12,24 @@ export const Header = ({ onOpenAddTask, buttonBlock }) => {
     const navigate = useNavigate();
 
     const handleLogout = () => {
-        request('/logout', "POST")
+        request("/logout", "POST");
         dispatch(logout()); // очищаем пользователя в Redux
         sessionStorage.clear();
         navigate("/"); // перенаправление на страницу входа
+    };
+    // const handleBacl = () => {
+    //     console.log("lol");
+    // };
+    const handleUser = () => {
+        navigate("/users");
     };
     console.log("user", user, buttonBlock);
     return (
         <Container>
             <LogoBlock>
-                <Logo src="../../../i.jpeg" alt="logo" />
+                <Link to="/">
+                    <Logo src="../../../logo2 (1).png" alt="logo" />
+                </Link>
                 <LogoText>
                     Замер <br />-<br />
                     Task
@@ -36,6 +45,13 @@ export const Header = ({ onOpenAddTask, buttonBlock }) => {
                         <div>{user.login}</div>
                     </NameGroup>
                     <button onClick={handleLogout}>выйти</button>
+                    {user.roleId !== "admin" ? (
+                        <div></div>
+                    ) : (
+                        <button onClick={handleUser}>Пользователи</button>
+                    )}
+
+                    <button onClick={() => navigate(-1)}>back</button>
                 </RightContent>
             ) : null}
         </Container>

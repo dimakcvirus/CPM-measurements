@@ -6,16 +6,16 @@ import { Registration } from "./pages/registration/registration";
 import { Autorization } from "./pages/autorization/Autorization";
 import { Todos } from "./pages/Todos/Todos";
 import { useState } from "react";
-import {Todo} from "./pages/todo/todo";
-import {TodoEdit} from "./pages/todo/todoEdit";
+import { Todo } from "./pages/todo/todo";
+import { TodoEdit } from "./pages/todo/todoEdit";
 import { PrivateRoute } from "./components/PrivateRoute/PrivateRoute";
 import { useAuth } from "./hooks/useAuth";
-
+import { UserList } from "./pages/userList/UserList";
 
 function App() {
     const [isAddTaskOpen, setIsAddTaskOpen] = useState(false); // состояние на видимость попапа создание таски
     const [buttonBlock, setButtonBlock] = useState(false); // состояние на блокировку создание таски
-    
+
     // Используем кастомный хук для авторизации
     useAuth();
     //функция на изменения состояния блкировки кнопки
@@ -42,16 +42,38 @@ function App() {
                     path="/todos"
                     element={
                         <PrivateRoute>
-                        <Todos
-                            onOpenAddTask={visibleAddTask}
-                            addButtonBlock={addButtonBlock}
-                            isAddTaskState={isAddTaskOpen}
-                        />
+                            <Todos
+                                onOpenAddTask={visibleAddTask}
+                                addButtonBlock={addButtonBlock}
+                                isAddTaskState={isAddTaskOpen}
+                            />
                         </PrivateRoute>
                     }
                 />
-                <Route path='/todo/:id' element={    <PrivateRoute><Todo/></PrivateRoute>}/>
-                <Route path='/todo/:id/edit' element={    <PrivateRoute><TodoEdit/></PrivateRoute>}/>
+                <Route
+                    path="/todo/:id"
+                    element={
+                        <PrivateRoute>
+                            <Todo />
+                        </PrivateRoute>
+                    }
+                />
+                <Route
+                    path="/todo/:id/edit"
+                    element={
+                        <PrivateRoute>
+                            <TodoEdit />
+                        </PrivateRoute>
+                    }
+                />
+                <Route
+                    path="/users"
+                    element={
+                        <PrivateRoute>
+                            <UserList />
+                        </PrivateRoute>
+                    }
+                />
                 {/*<Route path='/addTask' element={<AddTask/>}/>*/}
             </Routes>
             <Footer />

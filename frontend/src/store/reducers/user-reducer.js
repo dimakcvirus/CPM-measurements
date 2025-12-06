@@ -7,6 +7,7 @@ const initialState = {
     roleId: null,
     session: null,
 };
+
 export const userReducer = (state = initialState, action) => {
     console.log(action.payload);
     switch (action.type) {

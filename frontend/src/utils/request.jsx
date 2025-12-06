@@ -4,7 +4,7 @@ export async function request(url, method = "GET", data) {
         headers: { "Content-Type": "application/json" },
         method,
         body: data ? JSON.stringify(data) : undefined,
-        credentials: "include"
+        credentials: "include",
     });
 
     let result = null;

@@ -7,6 +7,7 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useState } from "react";
 import { request } from "../../utils/request";
+import { useRegistr } from "../../hooks/useRegistr";
 
 const regFormSchema = yup.object().shape({
     login: yup
@@ -44,22 +45,25 @@ const RegistrationComponent = ({ className }) => {
         },
         resolver: yupResolver(regFormSchema),
     });
-    const [serverError, setServerError] = useState(null);
-    const [successMessage, setSuccessMesage] = useState(null);
-    const navigate = useNavigate();
+    // const [serverError, setServerError] = useState(null);
+    // const [successMessage, setSuccessMesage] = useState(null);
+    // const navigate = useNavigate();
+    const { registrHandler, serverError, successMessage } = useRegistr();
     const onSubmit = async ({ login, password }) => {
-        try {
-            const result = await request("/register", "POST", {
-                login,
-                password,
-            });
-            setServerError(null);
-            setSuccessMesage(result.message);
-            reset();
-            setTimeout(navigate("/"), 20000);
-        } catch (err) {
-            setServerError(err.message);
-        }
+        registrHandler({ login, password, reset });
+
+        // try {
+        //     const result = await request("/register", "POST", {
+        //         login,
+        //         password,
+        //     });
+        //     setServerError(null);
+        //     setSuccessMesage(result.message);
+        //     reset();
+        //     setTimeout(navigate("/"), 20000);
+        // } catch (err) {
+        //     setServerError(err.message);
+        // }
     };
     const formError =
         errors?.login?.message ||
@@ -122,20 +126,20 @@ export const Registration = styled(RegistrationComponent)`
         border-radius: 8px;
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     }
-    
+
     input {
         padding: 12px;
         border: 1px solid #ddd;
         border-radius: 6px;
         font-size: 14px;
         transition: border-color 0.2s;
-        
+
         &:focus {
             outline: none;
             border-color: #007bff;
         }
     }
-    
+
     button {
         padding: 12px;
         background-color: #007bff;
@@ -146,7 +150,7 @@ export const Registration = styled(RegistrationComponent)`
         font-weight: 500;
         cursor: pointer;
         transition: background-color 0.2s;
-        
+
         &:hover {
             background-color: #0056b3;
         }

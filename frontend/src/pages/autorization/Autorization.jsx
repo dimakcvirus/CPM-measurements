@@ -1,5 +1,3 @@
-import { Link, useNavigate } from "react-router";
-import { request } from "../../utils/request";
 import { Navigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { useState } from "react";
@@ -8,8 +6,8 @@ import styled from "styled-components";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useDispatch } from "react-redux";
 import { AuthFormError } from "../../components/auth-form-error/auth-form-error";
-import { setUser } from "../../store/actions/set-user";
 import { useAuth } from "../../hooks/useAuth";
+import { useLogin } from "../../hooks/useLogin";
 
 const autorizeShema = yup.object({
     login: yup.string().required("Заполните логин"),
@@ -30,34 +28,22 @@ export const Autorization = () => {
         },
         resolver: yupResolver(autorizeShema),
     });
-    const navigate = useNavigate();
-    const click = () => {
-        navigate("/register");
-    };
-    const [serverError, setServerError] = useState(null);
-    const dispatch = useDispatch();
+
+    const { loginHandler, serverError } = useLogin(); // кастомный хук для авторизации
     const { user } = useAuth(); // Используем кастомный хук для получения пользователя
     const role = user?.id;
     const onSubmit = async ({ login, password }) => {
-        console.log("123", login, password);
-        const result = await request("/", "POST", { login, password }).then(
-            ({ error, user }) => {
-                if (error) {
-                    setServerError(`Ошибка запроса:${error}`);
-                    return;
-                }
-                dispatch(setUser(user));
-                sessionStorage.setItem("userData", JSON.stringify(user));
-            },
-        );
-        console.log(result);
+        loginHandler({ login, password });
     };
+
     const formError = errors?.login?.message || errors?.password?.message;
     const errorMessage = formError || serverError;
+
     if (role !== null) {
         console.log("1", role);
         return <Navigate to="/todos" />;
     }
+
     return (
         <Component>
             <Form onSubmit={handleSubmit(onSubmit)}>
@@ -92,20 +78,20 @@ const Form = styled.form`
     background-color: white;
     border-radius: 8px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    
+
     input {
         padding: 12px;
         border: 1px solid #ddd;
         border-radius: 6px;
         font-size: 14px;
         transition: border-color 0.2s;
-        
+
         &:focus {
             outline: none;
             border-color: #007bff;
         }
     }
-    
+
     button {
         padding: 12px;
         background-color: #007bff;
@@ -116,18 +102,18 @@ const Form = styled.form`
         font-weight: 500;
         cursor: pointer;
         transition: background-color 0.2s;
-        
+
         &:hover {
             background-color: #0056b3;
         }
     }
-    
+
     a {
         text-align: center;
         color: #007bff;
         text-decoration: none;
         margin-top: 10px;
-        
+
         &:hover {
             text-decoration: underline;
         }

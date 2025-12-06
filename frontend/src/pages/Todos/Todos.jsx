@@ -37,11 +37,40 @@ const TodosContainer = ({ className, onOpenAddTask, isAddTaskState }) => {
                         <th>Дата замера</th>
                         <th>Действия</th>
                     </tr>
+                    <tr>
+                        <td>
+                            <input />
+                        </td>
+                        <td>
+                            <input />
+                        </td>
+                        <td>
+                            <input />
+                        </td>
+                        <td>
+                            <input />
+                        </td>
+                        <td>
+                            <input />
+                        </td>
+                        <td>
+                            <input />
+                        </td>
+                        <td>
+                            <input />
+                        </td>
+                        <td>
+                            <input />
+                        </td>
+                    </tr>
                 </thead>
                 <tbody>
                     {todos.length === 0 ? (
                         <tr>
-                            <td colSpan="9" style={{ textAlign: "center", padding: "20px" }}>
+                            <td
+                                colSpan="9"
+                                style={{ textAlign: "center", padding: "20px" }}
+                            >
                                 Нет задач
                             </td>
                         </tr>

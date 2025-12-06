@@ -1,30 +1,34 @@
 const express = require("express");
 const mongoose = require("mongoose");
-const mapUser = require('./helpers/mapUser')
-const Task = require('./models/Task')
-const authorized = require(
-    "./middlewares/authorized"
-)
-const uploadFile = require("./middlewares/savedFile")
-const { register, authorize } = require("./controllers/user");
-const { addTask} = require("./controllers/todos")
+const mapUser = require("./helpers/mapUser");
+const Task = require("./models/Task");
+const authorized = require("./middlewares/authorized");
+const uploadFile = require("./middlewares/savedFile");
+const {
+  register,
+  authorize,
+  getAllUsers,
+  changingTheUserRole,
+  deleteUser,
+} = require("./controllers/user");
+const { addTask } = require("./controllers/todos");
 
-const cookieParser = require('cookie-parser');
+const cookieParser = require("cookie-parser");
 const port = 3001;
 const app = express();
 
-app.use(cookieParser())
+app.use(cookieParser());
 app.use(express.json()); //по умолчанию express не может работать с json нужно написать это что бы он мог расшифровывать
-app.use('/uploads', express.static('uploads'));//что бы изображения были доступны по ссылке
+app.use("/uploads", express.static("uploads")); //что бы изображения были доступны по ссылке
 //региистрация
 app.post("/api/register", async (request, response) => {
   try {
-    const { user } = await register(
+    const user = await register(
       request.body.login,
       request.body.password,
-      request.body.role,
+      request.body.role
     );
-    response.json({ message: "Регистрация успешна", user:mapUser(user) });
+    response.json({ message: "Регистрация успешна", user: mapUser(user) });
   } catch (e) {
     response.status(500).json({ message: e.message });
   }
@@ -32,31 +36,35 @@ app.post("/api/register", async (request, response) => {
 // авторизация
 app.post("/api/", async (request, response) => {
   try {
-    const {user,token} = await authorize(request.body.login, request.body.password);
-    response.cookie("token", token,{httpOnly:true,})
-    .send({user:mapUser(user)})
+    const { user, token } = await authorize(
+      request.body.login,
+      request.body.password
+    );
+    response
+      .cookie("token", token, { httpOnly: true })
+      .send({ user: mapUser(user) });
   } catch (e) {
     response.status(500).json({ message: e.message });
   }
 });
 //вход и получения задач
-app.get('/api/todos',authorized,async (request,response)=>{
-    const todos = await Task.find()
-    console.log(todos)
-   response.json(todos)
-})
+app.get("/api/todos", authorized, async (request, response) => {
+  const todos = await Task.find();
+  console.log(todos);
+  response.json(todos);
+});
 
-app.post('/api/todos', async (request, response)=>{
+app.post("/api/todos", async (request, response) => {
   try {
     const newTodo = await addTask(request.body);
-     response.send(newTodo)
-    response.json({ message: "добавлен"  });
+    response.send(newTodo);
+    response.json({ message: "добавлен" });
   } catch (e) {
     response.status(500).json({ message: e.message });
   }
-})
+});
 // загрузка изображения на сервер
-app.post('/api/todo/:id/upload',uploadFile, authorized, async (req, res) => {
+app.post("/api/todo/:id/upload", uploadFile, authorized, async (req, res) => {
   const { comment } = req.body;
   const author = req.user.login; // Получаем имя автора из middleware authorized
 
@@ -67,18 +75,18 @@ app.post('/api/todo/:id/upload',uploadFile, authorized, async (req, res) => {
   }
 
   const updateData = {};
-  
+
   // Добавляем ссылку на файл, если есть
   if (fileUrl) {
     updateData.$push = { images: fileUrl };
   }
-  
+
   // Добавляем комментарий с автором, если есть
   if (comment && author) {
     const commentObj = {
       text: comment,
       author: author,
-      createdAt: new Date()
+      createdAt: new Date(),
     };
     if (updateData.$push) {
       updateData.$push.comments = commentObj;
@@ -87,56 +95,84 @@ app.post('/api/todo/:id/upload',uploadFile, authorized, async (req, res) => {
     }
   }
 
-  const updatedTodo = await Task.findByIdAndUpdate(
-      req.params.id,
-      updateData,
-      { new: true }
-  );
-  res.json({ message: "Данные обновлены", fileUrl, comment: comment ? { text: comment, author } : null, updatedTodo });
+  const updatedTodo = await Task.findByIdAndUpdate(req.params.id, updateData, {
+    new: true,
+  });
+  res.json({
+    message: "Данные обновлены",
+    fileUrl,
+    comment: comment ? { text: comment, author } : null,
+    updatedTodo,
+  });
 });
 
 // Удаление комментария
-app.delete('/api/todo/:id/comment/:commentId', authorized, async (req, res) => {
+app.delete("/api/todo/:id/comment/:commentId", authorized, async (req, res) => {
   try {
     const { id, commentId } = req.params;
-    
+
     const updatedTodo = await Task.findByIdAndUpdate(
       id,
       { $pull: { comments: { _id: commentId } } },
       { new: true }
     );
-    
+
     if (!updatedTodo) {
       return res.status(404).json({ message: "Задача не найдена" });
     }
-    
+
     res.json({ message: "Комментарий удален", updatedTodo });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 });
 //Редактирование таски
-app.put('/api/todo/:id/edit',async (req,res)=>{
+app.put("/api/todo/:id/edit", async (req, res) => {
   const updateTask = await Task.findByIdAndUpdate(
-      req.params.id,
-      req.body,            // данные из формы
-      { new: true }        // вернуть обновлённый объект
+    req.params.id,
+    req.body, // данные из формы
+    { new: true } // вернуть обновлённый объект
   );
   res.json(updateTask);
-})
+});
 
-app.delete('/api/todo/:id', async (req,res)=>{
+app.delete("/api/todo/:id", async (req, res) => {
   await Task.findByIdAndDelete(req.params.id);
   res.json({ message: "Удалено" });
-})
+});
+
 app.post("/api/logout", (req, res) => {
   res.cookie("token", "", { httpOnly: true, expires: new Date(0) });
   res.status(200).json({ message: "Logged out" });
 });
+
+// получение всех пользователей
+app.get("/api/users", authorized, async (req, res) => {
+  const users = await getAllUsers();
+  res.json(users);
+});
+
+//изменение роли пользователя
+
+app.put("/api/users/:id", authorized, async (req, res) => {
+  const { id } = req.params;
+  const { role } = req.body;
+
+  const updateRole = await changingTheUserRole(id, role);
+  res.json(updateRole);
+});
+
+//Удаление пользователя
+app.delete("/api/users/:id", authorized, async (req, res) => {
+  const id = req.params.id;
+  const deleted = await deleteUser(id);
+  console.log("lol", res.json(deleted));
+});
+
 async function startApp() {
   try {
     await mongoose.connect(
-      "mongodb://user:mongopass@localhost:27017/diplom?authSource=admin",
+      "mongodb://user:mongopass@localhost:27017/diplom?authSource=admin"
     );
     app.listen(port, () => {
       console.log(`Server started on port ${port}`);
