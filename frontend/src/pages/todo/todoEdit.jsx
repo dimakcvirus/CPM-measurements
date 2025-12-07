@@ -1,18 +1,19 @@
 import styled from "styled-components";
-import {useDispatch, useSelector} from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useState, useEffect } from "react";
-import {useParams} from "react-router-dom";
-import {updateTodo} from "../../store/actions/updateTodo";
-import {useNavigate} from "react-router";
+import { useParams } from "react-router-dom";
+import { updateTodo } from "../../store/actions/updateTodo";
+import { useNavigate } from "react-router";
 import { Loader } from "../../components/loader/loader";
 
-const TodoEditContainer = ({ className}) => {
-   const navigate = useNavigate()
-    const {id} = useParams()
-    const todos = useSelector((state)=> state.todo)
-    const task = todos.find(item => item._id === id)
+const TodoEditContainer = ({ className }) => {
+    const navigate = useNavigate();
+    const { id } = useParams();
+    const todos = useSelector((state) => state.todo);
+    const task = todos.find((item) => item._id === id);
     const dispatch = useDispatch();
-    
+    const [selectedImage, setSelectedImage] = useState(null);
+
     const [form, setForm] = useState({
         counterparty: "",
         phone: "",
@@ -20,8 +21,8 @@ const TodoEditContainer = ({ className}) => {
         measurementDate: "",
         comment: "",
         surveyor: "",
-    })
-    
+    });
+
     useEffect(() => {
         if (task) {
             setForm({
@@ -34,15 +35,14 @@ const TodoEditContainer = ({ className}) => {
             });
         }
     }, [task]);
-    
+
     if (!task) {
         return <Loader text="Загрузка задачи..." />;
     }
 
-
-const handleChange= (e)=>{
-    setForm({...form, [e.target.name]: e.target.value})
-}
+    const handleChange = (e) => {
+        setForm({ ...form, [e.target.name]: e.target.value });
+    };
     const handleSave = async () => {
         const res = await fetch(`/api/todo/${id}/edit`, {
             method: "PUT",
@@ -58,36 +58,107 @@ const handleChange= (e)=>{
     return (
         <div className={className}>
             <h2>Редактирование задачи</h2>
+
+            {/* Отображение изображений */}
+            {task.images && task.images.length > 0 && (
+                <div className="image-gallery">
+                    <h3>Прикрепленные изображения</h3>
+                    <div className="image-container">
+                        {task.images.map((image, index) => (
+                            <img
+                                key={index}
+                                src={`http://localhost:3001${image}`}
+                                alt={`Изображение ${index + 1}`}
+                                onClick={() => setSelectedImage(image)}
+                            />
+                        ))}
+                    </div>
+                </div>
+            )}
+
             <FormContainer>
                 <FormGroup>
                     <label>Контрагент</label>
-                    <input name="counterparty" value={form.counterparty} onChange={handleChange} placeholder="Контрагент" />
+                    <input
+                        name="counterparty"
+                        value={form.counterparty}
+                        onChange={handleChange}
+                        placeholder="Контрагент"
+                    />
                 </FormGroup>
                 <FormGroup>
                     <label>Телефон</label>
-                    <input name="phone" value={form.phone} onChange={handleChange} placeholder="Телефон" />
+                    <input
+                        name="phone"
+                        value={form.phone}
+                        onChange={handleChange}
+                        placeholder="Телефон"
+                    />
                 </FormGroup>
                 <FormGroup>
                     <label>Адрес</label>
-                    <input name="address" value={form.address} onChange={handleChange} placeholder="Адрес" />
+                    <input
+                        name="address"
+                        value={form.address}
+                        onChange={handleChange}
+                        placeholder="Адрес"
+                    />
                 </FormGroup>
                 <FormGroup>
                     <label>Дата замера</label>
-                    <input type="date" name="measurementDate" value={form.measurementDate} onChange={handleChange} placeholder="Дата замера" />
+                    <input
+                        type="date"
+                        name="measurementDate"
+                        value={form.measurementDate}
+                        onChange={handleChange}
+                        placeholder="Дата замера"
+                    />
                 </FormGroup>
                 <FormGroup>
                     <label>Комментарий менеджера</label>
-                    <textarea name="comment" value={form.comment} onChange={handleChange} placeholder="Комментарий менеджера" rows="3" />
+                    <textarea
+                        name="comment"
+                        value={form.comment}
+                        onChange={handleChange}
+                        placeholder="Комментарий менеджера"
+                        rows="3"
+                    />
                 </FormGroup>
                 <FormGroup>
                     <label>Замерщик</label>
-                    <input name="surveyor" value={form.surveyor} onChange={handleChange} placeholder="Замерщик" />
+                    <input
+                        name="surveyor"
+                        value={form.surveyor}
+                        onChange={handleChange}
+                        placeholder="Замерщик"
+                    />
                 </FormGroup>
                 <ButtonGroup>
                     <SaveButton onClick={handleSave}>Сохранить</SaveButton>
-                    <CancelButton onClick={() => navigate('/todos')}>Отмена</CancelButton>
+                    <CancelButton onClick={() => navigate("/todos")}>
+                        Отмена
+                    </CancelButton>
                 </ButtonGroup>
             </FormContainer>
+
+            {/* Полноэкранный просмотр изображения */}
+            {selectedImage && (
+                <div
+                    className="fullscreen-image"
+                    onClick={() => setSelectedImage(null)}
+                >
+                    <span
+                        className="close-btn"
+                        onClick={() => setSelectedImage(null)}
+                    >
+                        ×
+                    </span>
+                    <img
+                        src={`http://localhost:3001${selectedImage}`}
+                        alt="Полноэкранный просмотр"
+                    />
+                </div>
+            )}
         </div>
     );
 };
@@ -97,7 +168,7 @@ const FormContainer = styled.div`
     grid-template-columns: 1fr 1fr;
     gap: 20px;
     margin-top: 20px;
-    
+
     @media (max-width: 768px) {
         grid-template-columns: 1fr;
     }
@@ -107,13 +178,13 @@ const FormGroup = styled.div`
     display: flex;
     flex-direction: column;
     gap: 8px;
-    
+
     label {
         font-weight: 500;
         color: #555;
         font-size: 14px;
     }
-    
+
     input,
     textarea {
         padding: 10px;
@@ -122,13 +193,13 @@ const FormGroup = styled.div`
         font-size: 14px;
         transition: border-color 0.2s;
         font-family: inherit;
-        
+
         &:focus {
             outline: none;
             border-color: #007bff;
         }
     }
-    
+
     textarea {
         resize: vertical;
         min-height: 80px;
@@ -151,7 +222,7 @@ const Button = styled.button`
     font-weight: 500;
     cursor: pointer;
     transition: all 0.2s;
-    
+
     &:active {
         transform: scale(0.98);
     }
@@ -160,7 +231,7 @@ const Button = styled.button`
 const SaveButton = styled(Button)`
     background-color: #007bff;
     color: white;
-    
+
     &:hover {
         background-color: #0056b3;
     }
@@ -169,7 +240,7 @@ const SaveButton = styled(Button)`
 const CancelButton = styled(Button)`
     background-color: #6c757d;
     color: white;
-    
+
     &:hover {
         background-color: #5a6268;
     }
@@ -182,7 +253,7 @@ export const TodoEdit = styled(TodoEditContainer)`
     padding: 20px;
     max-width: 900px;
     margin: 0 auto;
-    
+
     h2 {
         margin: 0;
         color: #333;
@@ -315,10 +386,15 @@ export const TodoEdit = styled(TodoEditContainer)`
 
         img {
             width: 100%;
-            height: 100%;
+            height: 100px;
             object-fit: cover;
             border-radius: 8px;
             cursor: pointer;
+            transition: transform 0.2s;
+
+            &:hover {
+                transform: scale(1.05);
+            }
         }
     }
 

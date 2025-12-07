@@ -1,10 +1,10 @@
 import styled from "styled-components";
 import { useParams } from "react-router-dom";
-import {useDispatch, useSelector} from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useState } from "react";
-import {addImage} from "../../store/actions/addImage";
-import {addComments} from "../../store/actions/addComments";
-import {deleteComment} from "../../store/actions/deleteComment";
+import { addImage } from "../../store/actions/addImage";
+import { addComments } from "../../store/actions/addComments";
+import { deleteComment } from "../../store/actions/deleteComment";
 import { Loader } from "../../components/loader/loader";
 import { request } from "../../utils/request";
 
@@ -17,6 +17,7 @@ const TodoContainer = ({ className }) => {
     const dispatch = useDispatch();
     const [selectedImage, setSelectedImage] = useState(null);
     const [uploading, setUploading] = useState(false);
+    const [preview, setPreview] = useState(null);
 
     if (!task) {
         return <Loader text="Загрузка задачи..." />;
@@ -47,9 +48,10 @@ const TodoContainer = ({ className }) => {
                 // Обновляем весь список задач из ответа сервера
                 const updatedTask = data.updatedTodo;
                 // Находим последний добавленный комментарий
-                const lastComment = updatedTask.comments && updatedTask.comments.length > 0 
-                    ? updatedTask.comments[updatedTask.comments.length - 1]
-                    : null;
+                const lastComment =
+                    updatedTask.comments && updatedTask.comments.length > 0
+                        ? updatedTask.comments[updatedTask.comments.length - 1]
+                        : null;
                 if (lastComment) {
                     dispatch(addComments(id, lastComment));
                 }
@@ -58,6 +60,7 @@ const TodoContainer = ({ className }) => {
             // Очищаем форму после успешной загрузки
             setComment("");
             setImage(null);
+            setPreview(null);
         } catch (error) {
             console.error("Ошибка при загрузке:", error);
         } finally {
@@ -65,25 +68,39 @@ const TodoContainer = ({ className }) => {
         }
     };
 
-const handleFileChange= (e)=>{
-    setImage(e.target.files[0])
-    console.log(e)
-}
-const handleTextChange=(e)=>{
-    setComment(e.target.value)
-}
+    const handleFileChange = (e) => {
+        // setImage(e.target.files[0])
+        // console.log(e)
+        const file = e.target.files[0];
+        setImage(file);
 
-const handleDeleteComment = async (commentId) => {
-    if (window.confirm("Вы уверены, что хотите удалить этот комментарий?")) {
-        try {
-            await request(`/todo/${id}/comment/${commentId}`, "DELETE");
-            dispatch(deleteComment(id, commentId));
-        } catch (error) {
-            console.error("Ошибка при удалении комментария:", error);
-            alert("Не удалось удалить комментарий");
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setPreview(reader.result); // сохраняем превью изображения
+            };
+            reader.readAsDataURL(file);
+        } else {
+            setPreview(null);
         }
-    }
-}
+    };
+    const handleTextChange = (e) => {
+        setComment(e.target.value);
+    };
+
+    const handleDeleteComment = async (commentId) => {
+        if (
+            window.confirm("Вы уверены, что хотите удалить этот комментарий?")
+        ) {
+            try {
+                await request(`/todo/${id}/comment/${commentId}`, "DELETE");
+                dispatch(deleteComment(id, commentId));
+            } catch (error) {
+                console.error("Ошибка при удалении комментария:", error);
+                alert("Не удалось удалить комментарий");
+            }
+        }
+    };
     return (
         <div className={className}>
             <div className="task-details">
@@ -119,8 +136,13 @@ const handleDeleteComment = async (commentId) => {
             <div className="image-gallery">
                 <h3>Изображения</h3>
                 <div className="image-container">
-                    {task.images.map(item => (
-                        <img key={item} src={`http://localhost:3001${item}`} alt="" onClick={() => setSelectedImage(item)} />
+                    {task.images.map((item) => (
+                        <img
+                            key={item}
+                            src={`http://localhost:3001${item}`}
+                            alt=""
+                            onClick={() => setSelectedImage(item)}
+                        />
                     ))}
                 </div>
             </div>
@@ -129,27 +151,46 @@ const handleDeleteComment = async (commentId) => {
                 {task.comments && task.comments.length > 0 ? (
                     task.comments.map((comment, index) => {
                         // Обработка старых комментариев (строки) и новых (объекты)
-                        const isStringComment = typeof comment === 'string';
-                        const commentId = isStringComment ? `old-${index}` : comment._id;
-                        const commentText = isStringComment ? comment : comment.text;
-                        const commentAuthor = isStringComment ? "Система" : (comment.author || "Неизвестный");
-                        const commentDate = isStringComment ? "" : (comment.createdAt 
-                            ? new Date(comment.createdAt).toLocaleString("ru-RU", {
-                                day: "2-digit",
-                                month: "2-digit",
-                                year: "numeric",
-                                hour: "2-digit",
-                                minute: "2-digit"
-                              })
-                            : "");
-                        
+                        const isStringComment = typeof comment === "string";
+                        const commentId = isStringComment
+                            ? `old-${index}`
+                            : comment._id;
+                        const commentText = isStringComment
+                            ? comment
+                            : comment.text;
+                        const commentAuthor = isStringComment
+                            ? "Система"
+                            : comment.author || "Неизвестный";
+                        const commentDate = isStringComment
+                            ? ""
+                            : comment.createdAt
+                              ? new Date(comment.createdAt).toLocaleString(
+                                    "ru-RU",
+                                    {
+                                        day: "2-digit",
+                                        month: "2-digit",
+                                        year: "numeric",
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                    },
+                                )
+                              : "";
+
                         return (
                             <CommentItem key={commentId}>
                                 <CommentHeader>
-                                    <CommentAuthor>{commentAuthor}</CommentAuthor>
-                                    {commentDate && <CommentDate>{commentDate}</CommentDate>}
+                                    <CommentAuthor>
+                                        {commentAuthor}
+                                    </CommentAuthor>
+                                    {commentDate && (
+                                        <CommentDate>{commentDate}</CommentDate>
+                                    )}
                                     {!isStringComment && comment._id && (
-                                        <DeleteCommentButton onClick={() => handleDeleteComment(comment._id)}>
+                                        <DeleteCommentButton
+                                            onClick={() =>
+                                                handleDeleteComment(comment._id)
+                                            }
+                                        >
                                             ×
                                         </DeleteCommentButton>
                                     )}
@@ -163,9 +204,21 @@ const handleDeleteComment = async (commentId) => {
                 )}
             </div>
             <div className="comment-section">
+                {preview && (
+                    <div className="preview-image">
+                        <h4>Превью выбранного изображения</h4>
+                        <img src={preview} alt="preview" />
+                    </div>
+                )}
                 <div className="file-input-group">
-                    <label htmlFor="file-upload" className="file-upload-label">Загрузить изображение</label>
-                    <input id="file-upload" type="file" onChange={handleFileChange} />
+                    <label htmlFor="file-upload" className="file-upload-label">
+                        Загрузить изображение
+                    </label>
+                    <input
+                        id="file-upload"
+                        type="file"
+                        onChange={handleFileChange}
+                    />
                 </div>
                 <div className="comment-input-group">
                     <textarea
@@ -180,8 +233,16 @@ const handleDeleteComment = async (commentId) => {
                 </div>
             </div>
             {selectedImage && (
-                <div className="fullscreen-image" onClick={() => setSelectedImage(null)}>
-                    <span className="close-btn" onClick={() => setSelectedImage(null)}>&times;</span>
+                <div
+                    className="fullscreen-image"
+                    onClick={() => setSelectedImage(null)}
+                >
+                    <span
+                        className="close-btn"
+                        onClick={() => setSelectedImage(null)}
+                    >
+                        &times;
+                    </span>
                     <img src={`http://localhost:3001${selectedImage}`} alt="" />
                 </div>
             )}
@@ -356,9 +417,9 @@ const CommentItem = styled.div`
     border: 1px solid #ddd;
     margin: 0;
     transition: box-shadow 0.2s;
-    
+
     &:hover {
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     }
 `;
 
@@ -398,7 +459,7 @@ const DeleteCommentButton = styled.button`
     justify-content: center;
     transition: background-color 0.2s;
     padding: 0;
-    
+
     &:hover {
         background-color: #c82333;
     }
