@@ -1,7 +1,6 @@
 const bcrypt = require("bcrypt");
 const { generate } = require("../helpers/token");
 const User = require("../models/User");
-const mapUser = require("../helpers/mapUser");
 
 async function register(login, password) {
   const existingUser = await User.findOne({ login });

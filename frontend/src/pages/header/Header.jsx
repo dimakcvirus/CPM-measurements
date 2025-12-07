@@ -1,9 +1,8 @@
 import { useSelector, useDispatch } from "react-redux";
 import { useNavigate } from "react-router";
 import styled from "styled-components";
-import { logout, setUser } from "../../store/actions";
+import { logout } from "../../store/actions";
 import { request } from "../../utils/request";
-import { useState } from "react";
 import { Link } from "react-router-dom";
 
 export const Header = ({ onOpenAddTask, buttonBlock }) => {

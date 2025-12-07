@@ -1,12 +1,9 @@
 import { Input } from "../../components/input/input";
 import { AuthFormError } from "../../components/auth-form-error/auth-form-error";
-import { useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import styled from "styled-components";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useState } from "react";
-import { request } from "../../utils/request";
 import { useRegistr } from "../../hooks/useRegistr";
 
 const regFormSchema = yup.object().shape({
