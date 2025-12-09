@@ -1,3 +1,5 @@
+const fs = require("fs");
+const path = require("path");
 const express = require("express");
 const mongoose = require("mongoose");
 const mapUser = require("./helpers/mapUser");
@@ -12,6 +14,7 @@ const {
   deleteUser,
 } = require("./controllers/user");
 const { addTask } = require("./controllers/todos");
+const { deleteImage } = require("./controllers/images");
 
 const cookieParser = require("cookie-parser");
 const port = 3001;
@@ -167,6 +170,26 @@ app.delete("/api/users/:id", authorized, async (req, res) => {
   const id = req.params.id;
   const deleted = await deleteUser(id);
   console.log("lol", res.json(deleted));
+});
+
+//Удаление изображения
+app.delete("/api/todo/:id/image", authorized, async (req, res) => {
+  const { id } = req.params;
+  const { imageUrl } = req.body; // ← исправить item на imageUrl
+  try {
+    // Удаляем файл с диска
+    const filePath = path.join(process.cwd(), imageUrl); // ← теперь imageUrl определен
+    if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+
+    // Удаляем из MongoDB через вашу функцию
+    await deleteImage(id, imageUrl);
+
+    res.json({ message: "Изображение удалено" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 });
 
 async function startApp() {

@@ -5,3 +5,4 @@ export * from "./deleteComment";
 export * from "./updateUserRole.js";
 export * from "./fetchUsers.js";
 export * from "./deleteUser.js";
+export * from "./deleteImage";

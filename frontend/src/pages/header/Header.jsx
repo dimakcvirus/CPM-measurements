@@ -37,20 +37,27 @@ export const Header = ({ onOpenAddTask, buttonBlock }) => {
             <div>Технология замеров</div>
             {user.login ? (
                 <RightContent>
-                    <button disabled={buttonBlock} onClick={onOpenAddTask}>
+                    <PrimaryButton
+                        disabled={buttonBlock}
+                        onClick={onOpenAddTask}
+                    >
                         Создать
-                    </button>
+                    </PrimaryButton>
                     <NameGroup>
-                        <div>{user.login}</div>
+                        <UserName>{user.login}</UserName>
                     </NameGroup>
-                    <button onClick={handleLogout}>выйти</button>
+                    <SecondaryButton onClick={handleLogout}>
+                        выйти
+                    </SecondaryButton>
                     {user.roleId !== "admin" ? (
                         <div></div>
                     ) : (
-                        <button onClick={handleUser}>Пользователи</button>
+                        <SecondaryButton onClick={handleUser}>
+                            Пользователи
+                        </SecondaryButton>
                     )}
 
-                    <button onClick={() => navigate(-1)}>back</button>
+                    <BackButton onClick={() => navigate(-1)}>&lt;</BackButton>
                 </RightContent>
             ) : null}
         </Container>
@@ -89,4 +96,66 @@ const RightContent = styled.div`
 const NameGroup = styled.div`
     padding: 0 20px;
     text-align: center;
+`;
+
+const PrimaryButton = styled.button`
+    padding: 10px 20px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.3s;
+    margin-right: 10px;
+
+    &:hover:not(:disabled) {
+        background-color: #0056b3;
+    }
+
+    &:disabled {
+        background-color: #6c757d;
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+`;
+
+const SecondaryButton = styled.button`
+    padding: 10px 20px;
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.3s;
+    margin-right: 10px;
+
+    &:hover {
+        background-color: #5a6268;
+    }
+`;
+
+const BackButton = styled.button`
+    padding: 8px 16px;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.3s;
+
+    &:hover {
+        background-color: #218838;
+    }
+`;
+
+const UserName = styled.div`
+    color: #333;
+    font-weight: 600;
+    font-size: 16px;
 `;

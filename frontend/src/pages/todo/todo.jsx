@@ -4,23 +4,47 @@ import { useDispatch, useSelector } from "react-redux";
 import { useState } from "react";
 import { addImage } from "../../store/actions/addImage";
 import { addComments } from "../../store/actions/addComments";
-import { deleteComment } from "../../store/actions/deleteComment";
+import { deleteComment, deleteImage } from "../../store/actions/";
 import { Loader } from "../../components/loader/loader";
+import { useTodos } from "../../hooks/useTodos";
 import { request } from "../../utils/request";
+import { useUser } from "../../hooks/useUser";
 
 const TodoContainer = ({ className }) => {
     const { id } = useParams();
-    const todos = useSelector((state) => state.todo);
-    const task = todos.find((item) => item._id === id);
+    const { todos, loading: todosLoading, error } = useTodos();
+    const dispatch = useDispatch();
     const [comment, setComment] = useState("");
     const [image, setImage] = useState(null);
-    const dispatch = useDispatch();
     const [selectedImage, setSelectedImage] = useState(null);
     const [uploading, setUploading] = useState(false);
     const [preview, setPreview] = useState(null);
+    const user = useUser();
+    console.log("pisos", user);
+
+    // Ждем загрузки задач
+    if (todosLoading) {
+        return <Loader text="Загрузка задач..." />;
+    }
+
+    // Проверяем ошибки
+    if (error) {
+        return (
+            <ErrorContainer>
+                <ErrorText>Ошибка: {error}</ErrorText>
+            </ErrorContainer>
+        );
+    }
+
+    // Ищем задачу только после загрузки
+    const task = todos.find((item) => item._id === id);
 
     if (!task) {
-        return <Loader text="Загрузка задачи..." />;
+        return (
+            <ErrorContainer>
+                <ErrorText>Задача не найдена</ErrorText>
+            </ErrorContainer>
+        );
     }
 
     const handleSubmit = async () => {
@@ -69,8 +93,6 @@ const TodoContainer = ({ className }) => {
     };
 
     const handleFileChange = (e) => {
-        // setImage(e.target.files[0])
-        // console.log(e)
         const file = e.target.files[0];
         setImage(file);
 
@@ -100,6 +122,12 @@ const TodoContainer = ({ className }) => {
                 alert("Не удалось удалить комментарий");
             }
         }
+    };
+    const handleDeleteImage = (id, item) => {
+        console.log("id", id);
+        console.log("item", item);
+        dispatch(deleteImage(id, item));
+        request(`/todo/${id}/image`, "DELETE", { imageUrl: item });
     };
     return (
         <div className={className}>
@@ -137,12 +165,23 @@ const TodoContainer = ({ className }) => {
                 <h3>Изображения</h3>
                 <div className="image-container">
                     {task.images.map((item) => (
-                        <img
-                            key={item}
-                            src={`http://localhost:3001${item}`}
-                            alt=""
-                            onClick={() => setSelectedImage(item)}
-                        />
+                        <>
+                            <img
+                                key={item}
+                                src={`http://localhost:3001${item}`}
+                                alt=""
+                                onClick={() => setSelectedImage(item)}
+                            />
+                            {user.roleId !== "admin" ? (
+                                <div></div>
+                            ) : (
+                                <DeleteImageButton
+                                    onClick={() => handleDeleteImage(id, item)}
+                                >
+                                    ×
+                                </DeleteImageButton>
+                            )}
+                        </>
                     ))}
                 </div>
             </div>
@@ -185,15 +224,21 @@ const TodoContainer = ({ className }) => {
                                     {commentDate && (
                                         <CommentDate>{commentDate}</CommentDate>
                                     )}
-                                    {!isStringComment && comment._id && (
-                                        <DeleteCommentButton
-                                            onClick={() =>
-                                                handleDeleteComment(comment._id)
-                                            }
-                                        >
-                                            ×
-                                        </DeleteCommentButton>
-                                    )}
+                                    {!isStringComment &&
+                                        comment._id &&
+                                        (user.roleId !== "admin" ? (
+                                            <div></div>
+                                        ) : (
+                                            <DeleteCommentButton
+                                                onClick={() =>
+                                                    handleDeleteComment(
+                                                        comment._id,
+                                                    )
+                                                }
+                                            >
+                                                ×
+                                            </DeleteCommentButton>
+                                        ))}
                                 </CommentHeader>
                                 <CommentText>{commentText}</CommentText>
                             </CommentItem>
@@ -241,7 +286,7 @@ const TodoContainer = ({ className }) => {
                         className="close-btn"
                         onClick={() => setSelectedImage(null)}
                     >
-                        &times;
+                        ×
                     </span>
                     <img src={`http://localhost:3001${selectedImage}`} alt="" />
                 </div>
@@ -249,6 +294,23 @@ const TodoContainer = ({ className }) => {
         </div>
     );
 };
+
+const ErrorContainer = styled.div`
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+    background-color: #fee;
+    border: 1px solid #fcc;
+    border-radius: 8px;
+    margin: 20px 0;
+`;
+
+const ErrorText = styled.p`
+    color: #c33;
+    font-size: 16px;
+    margin: 0;
+`;
 
 export const Todo = styled(TodoContainer)`
     display: flex;
@@ -365,6 +427,27 @@ export const Todo = styled(TodoContainer)`
                 background-color: #0056b3;
             }
         }
+
+        .preview-image {
+            background-color: #fff;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            margin-bottom: 10px;
+
+            h4 {
+                margin: 0 0 10px 0;
+                font-size: 14px;
+                color: #333;
+            }
+
+            img {
+                max-width: 200px;
+                max-height: 150px;
+                border-radius: 4px;
+                object-fit: cover;
+            }
+        }
     }
 
     .image-container {
@@ -459,6 +542,29 @@ const DeleteCommentButton = styled.button`
     justify-content: center;
     transition: background-color 0.2s;
     padding: 0;
+
+    &:hover {
+        background-color: #c82333;
+    }
+`;
+
+const DeleteImageButton = styled.button`
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+    padding: 0;
+    margin-top: 5px;
+    align-self: center;
 
     &:hover {
         background-color: #c82333;

@@ -13,10 +13,17 @@ export const useTodos = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const todos = useSelector((state) => state.todo);
+    const currentUser = useSelector((state) => state.user);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     useEffect(() => {
+        // Проверяем авторизацию пользователя
+        if (!currentUser?.login) {
+            // Пользователь еще не восстановлен, ждем
+            return;
+        }
+
         const fetchData = async () => {
             try {
                 setLoading(true);
@@ -26,7 +33,7 @@ export const useTodos = () => {
             } catch (err) {
                 console.error("Ошибка запроса:", err.message);
                 setError(err.message);
-                
+
                 // Если ошибка авторизации - разлогиниваем и перенаправляем
                 if (err.status === 401) {
                     dispatch(logout());
@@ -39,8 +46,9 @@ export const useTodos = () => {
         };
 
         fetchData();
-    }, [dispatch, navigate]);
+    }, [dispatch, navigate, currentUser?.login]);
 
     return { todos, loading, error };
 };
+
 

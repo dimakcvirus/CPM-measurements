@@ -47,3 +47,5 @@ export const Loader = ({ text = "Загрузка..." }) => {
     );
 };
 
+
+

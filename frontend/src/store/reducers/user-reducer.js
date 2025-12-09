@@ -1,5 +1,4 @@
 import { ACTION_TYPE } from "../actions";
-import { ROLE } from "../../constanst";
 
 const initialState = {
     id: null,

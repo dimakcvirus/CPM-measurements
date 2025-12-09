@@ -1,6 +1,6 @@
-const ADMIN = "ADMIN";
-const MANAGER = "MANAGER";
-const MEASURING = "MEASURING";
+const ADMIN = "admin";
+const MANAGER = "manager";
+const MEASURING = "measuring";
 
 module.exports = {
   ADMIN,
