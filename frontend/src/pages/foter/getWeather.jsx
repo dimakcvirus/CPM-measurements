@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import styled from "styled-components";
+import { Loader } from "../../components/loader/loader";
 
 const Container = styled.div`
     display: flex;
@@ -31,7 +32,7 @@ export const GetWeather = () => {
     }, []);
 
     return !loading ? (
-        <div>Загрузка</div>
+        <Loader text="Загрузка погоды..." />
     ) : (
         <Container>
             <div>{city}</div>

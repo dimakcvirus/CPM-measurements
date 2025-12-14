@@ -1,27 +1,25 @@
-import {ACTION_TYPE, setUser} from "../actions";
-import {ROLE} from "../../constanst"
+import { ACTION_TYPE } from "../actions";
 
 const initialState = {
     id: null,
     login: null,
     roleId: null,
     session: null,
-}
+};
+
 export const userReducer = (state = initialState, action) => {
-    console.log(action.payload)
+    console.log(action.payload);
     switch (action.type) {
         case ACTION_TYPE.SET_USER: {
             return {
-
                 ...state,
-                ...action.payload
-            }
+                ...action.payload,
+            };
         }
         case ACTION_TYPE.LOGOUT: {
-            return initialState
+            return initialState;
         }
         default:
-            return state
+            return state;
     }
-
-}
+};

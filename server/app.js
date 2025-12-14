@@ -1,60 +1,49 @@
-
+require("dotenv").config();
+const path = require("path");
 const express = require("express");
 const mongoose = require("mongoose");
-const mapUser = require('./helpers/mapUser')
-const Task = require('./models/Task')
-const authorized = require(
-    "./middlewares/authorized"
-)
-const { register, authorize } = require("./controllers/user");
+const registerRoutes = require("./routes/register.routes");
+const todoRoutes = require("./routes/todos.routes");
+const authRoutes = require("./routes/auth.routes");
+const imagesRoutes = require("./routes/images.routes");
+const usersRoutes = require("./routes/users.routes");
 
-
-
+const cookieParser = require("cookie-parser");
 const port = 3001;
 const app = express();
 
+app.use(cookieParser());
 app.use(express.json()); //по умолчанию express не может работать с json нужно написать это что бы он мог расшифровывать
+app.use("/uploads", express.static("uploads")); //что бы изображения были доступны по ссылке
+app.use("/api", registerRoutes);
+app.use("/api", todoRoutes);
+app.use("/api", authRoutes);
+app.use("/api", imagesRoutes);
+app.use("/api", usersRoutes);
 
-//региистрация
-app.post("/api/register", async (request, response) => {
-  try {
-    const { user } = await register(
-      request.body.login,
-      request.body.password,
-      request.body.role,
-    );
-    response.json({ message: "Регистрация успешна", user:mapUser(user) });
-  } catch (e) {
-    response.status(500).json({ message: e.message });
-  }
+app.use(express.static(path.join(__dirname, "../frontend/dist")));
+
+// SPA fallback через router (без '*' напрямую)
+app.use((req, res, next) => {
+  if (req.path.startsWith("/api")) return next(); // пропускаем API
+  res.sendFile(path.join(__dirname, "../frontend/dist", "index.html"));
 });
-// авторизация
-app.post("/api/", async (request, response) => {
-  try {
-    const {user,token} = await authorize(request.body.login, request.body.password);
-    response.cookie("token", token,{httpOnly:true})
-    .send({user:mapUser(user)})
-  } catch (e) {
-    response.status(500).json({ message: e.message });
-  }
+
+app.get("/test-route", (req, res) => {
+  res.send("Test route works!");
 });
-//вход и получения задач
-app.get('/api/todos',async (request,response)=>{
-    const todos = await Task.find()
-    console.log(todos)
-   response.json(todos)
-})
+
 async function startApp() {
   try {
-    await mongoose.connect(
-      "mongodb://user:mongopass@localhost:27017/diplom?authSource=admin",
-    );
+    await mongoose.connect(process.env.DB_CONNECTION_STRING);
     app.listen(port, () => {
       console.log(`Server started on port ${port}`);
     });
   } catch (e) {
-    console.log(e);
+    console.log("Error connecting to MongoDB:", e);
   }
 }
 
 startApp();
+
+//curl -X POST http://localhost:3001/api/login -H "Content-Type: application/json" -d '{"login":"test","password":"test"}' -v

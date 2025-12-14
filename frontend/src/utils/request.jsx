@@ -1,9 +1,15 @@
 //кастомный хелпер для запросов на сервер
-export async function request(url, method = 'GET', data) {
+
+export async function request(url, method = "GET", data) {
+    const isFormData = data instanceof FormData;
+
     const res = await fetch(`/api${url}`, {
-        headers: { 'Content-Type': 'application/json' },
         method,
-        body: data ? JSON.stringify(data) : undefined,
+        credentials: "include",
+        headers: isFormData
+            ? undefined
+            : { "Content-Type": "application/json" },
+        body: isFormData ? data : data ? JSON.stringify(data) : undefined,
     });
 
     let result = null;
@@ -12,7 +18,9 @@ export async function request(url, method = 'GET', data) {
     } catch {}
 
     if (!res.ok) {
-        throw new Error(result?.message || `Ошибка ${res.status}`);
+        const error = new Error(result?.message || `Ошибка ${res.status}`);
+        error.status = res.status;
+        throw error;
     }
 
     return result;

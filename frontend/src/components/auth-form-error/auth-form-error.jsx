@@ -1,6 +1,5 @@
 // отдельная стилизованная компонента для отображения ошибок
-import styled from 'styled-components';
-
+import styled from "styled-components";
 
 export const AuthFormError = styled.div`
     font-size: 18px;

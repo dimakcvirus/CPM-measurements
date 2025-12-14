@@ -5,7 +5,6 @@ import { GetWeather } from "./getWeather";
 
 const Container = styled.div`
     display: flex;
-    border: solid 1px;
     justify-content: center;
     gap: 10px;
 `;

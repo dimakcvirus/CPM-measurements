@@ -1,15 +1,17 @@
-import {combineReducers, createStore} from 'redux';
+import { combineReducers, createStore, applyMiddleware, compose } from "redux";
+import { thunk } from "redux-thunk";
+import { userReducer, todosReducer, usersReducers } from "./reducers";
 
+// Для Redux DevTools
+const composeEnhancers = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose;
 
-import {
-    userReducer
-} from "./reducers";
-
-//combineReducers- объеденяет все редюсеры в один 
 const reducer = combineReducers({
-    user:userReducer,
-})
+    user: userReducer,
+    todo: todosReducer,
+    users: usersReducers,
+});
+
 export const store = createStore(
     reducer,
-    window.__REDUX_DEVTOOLS_EXTENSION__ && window.__REDUX_DEVTOOLS_EXTENSION__() // для DevTools
+    composeEnhancers(applyMiddleware(thunk)),
 );
