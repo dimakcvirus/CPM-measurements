@@ -5,6 +5,7 @@ import { useParams } from "react-router-dom";
 import { updateTodo } from "../../store/actions/updateTodo";
 import { useNavigate } from "react-router";
 import { Loader } from "../../components/loader/loader";
+import { request } from "../../utils/request";
 
 const TodoEditContainer = ({ className }) => {
     const navigate = useNavigate();
@@ -44,15 +45,13 @@ const TodoEditContainer = ({ className }) => {
         setForm({ ...form, [e.target.name]: e.target.value });
     };
     const handleSave = async () => {
-        const res = await fetch(`/api/todo/${id}/edit`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(form),
-        });
-
-        const data = await res.json();
-        dispatch(updateTodo(data));
-        navigate(`/todos`); // переходим назад
+        try {
+            const data = await request(`/todo/${id}/edit`, "PUT", form);
+            dispatch(updateTodo(data));
+            navigate(`/todos`);
+        } catch (err) {
+            console.error("Ошибка сохранения", err);
+        }
     };
 
     return (
@@ -380,12 +379,12 @@ export const TodoEdit = styled(TodoEditContainer)`
     }
 
     .image-container {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        display: flex !important;
+        flex-wrap: wrap;
         gap: 10px;
 
         img {
-            width: 100%;
+            width: 150px;
             height: 100px;
             object-fit: cover;
             border-radius: 8px;

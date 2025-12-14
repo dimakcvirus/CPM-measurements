@@ -25,22 +25,26 @@ const AddTaskContainer = ({ className, onOpenAddTask }) => {
         reset,
         formState: { errors },
     } = useForm({ resolver: yupResolver(addTaskSchema) });
-    
+
     const onSubmit = async (data) => {
         const newTask = {
             ...data,
             manager: currentUser,
         };
-        const result = await request("/todos", "POST", newTask);
-        dispatch(addTodos(result));
-        reset();
-        onOpenAddTask();
+        try {
+            const result = await request("/todos", "POST", newTask);
+            dispatch(addTodos(result));
+            reset();
+            onOpenAddTask();
+        } catch (error) {
+            console.error("Ошибка при добавлении задачи:", error);
+        }
     };
-    
+
     return (
         <Overlay onClick={onOpenAddTask}>
-            <form 
-                onSubmit={handleSubmit(onSubmit)} 
+            <form
+                onSubmit={handleSubmit(onSubmit)}
                 className={className}
                 onClick={(e) => e.stopPropagation()}
             >
@@ -50,7 +54,11 @@ const AddTaskContainer = ({ className, onOpenAddTask }) => {
                         <div>
                             <p>Контрагент *</p>
                             <Input {...register("counterparty")} />
-                            {errors.counterparty && <ErrorText>{errors.counterparty.message}</ErrorText>}
+                            {errors.counterparty && (
+                                <ErrorText>
+                                    {errors.counterparty.message}
+                                </ErrorText>
+                            )}
                         </div>
                         <div>
                             <p>Телефон</p>
@@ -59,14 +67,23 @@ const AddTaskContainer = ({ className, onOpenAddTask }) => {
                         <div>
                             <p>Адрес *</p>
                             <Input {...register("address")} />
-                            {errors.address && <ErrorText>{errors.address.message}</ErrorText>}
+                            {errors.address && (
+                                <ErrorText>{errors.address.message}</ErrorText>
+                            )}
                         </div>
                     </div>
                     <div>
                         <div>
                             <p>Дата замера *</p>
-                            <Input type="date" {...register("measurementDate")} />
-                            {errors.measurementDate && <ErrorText>{errors.measurementDate.message}</ErrorText>}
+                            <Input
+                                type="date"
+                                {...register("measurementDate")}
+                            />
+                            {errors.measurementDate && (
+                                <ErrorText>
+                                    {errors.measurementDate.message}
+                                </ErrorText>
+                            )}
                         </div>
                         <div>
                             <p>Комментарий</p>
@@ -80,7 +97,9 @@ const AddTaskContainer = ({ className, onOpenAddTask }) => {
                 </div>
                 <ButtonGroup>
                     <button type="submit">Создать</button>
-                    <button type="button" onClick={onOpenAddTask}>Отмена</button>
+                    <button type="button" onClick={onOpenAddTask}>
+                        Отмена
+                    </button>
                 </ButtonGroup>
             </form>
         </Overlay>
@@ -138,11 +157,11 @@ export const AddTask = styled(AddTaskContainer)`
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 20px;
-        
+
         @media (max-width: 768px) {
             grid-template-columns: 1fr;
         }
-        
+
         > div {
             display: flex;
             flex-direction: column;
@@ -165,7 +184,7 @@ export const AddTask = styled(AddTaskContainer)`
         font-size: 14px;
         transition: border-color 0.2s;
         box-sizing: border-box;
-        
+
         &:focus {
             outline: none;
             border-color: #007bff;
@@ -180,25 +199,25 @@ export const AddTask = styled(AddTaskContainer)`
         font-weight: 500;
         cursor: pointer;
         transition: all 0.2s;
-        
+
         &[type="submit"] {
             background-color: #007bff;
             color: white;
-            
+
             &:hover {
                 background-color: #0056b3;
             }
         }
-        
+
         &[type="button"] {
             background-color: #6c757d;
             color: white;
-            
+
             &:hover {
                 background-color: #5a6268;
             }
         }
-        
+
         &:active {
             transform: scale(0.98);
         }

@@ -10,7 +10,7 @@ export const useLogin = () => {
     const loginHandler = async ({ login, password }) => {
         try {
             console.log("123", login, password);
-            const { error, user } = await request("/", "POST", {
+            const { error, user } = await request("/login", "POST", {
                 login,
                 password,
             });
