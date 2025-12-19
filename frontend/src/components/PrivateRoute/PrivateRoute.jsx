@@ -1,18 +1,18 @@
 import { Navigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { Loader } from "../../components/loader/loader";
+import { useAuth } from "../../hooks/useAuth"; // Импортируем хук
 
 export const PrivateRoute = ({ children }) => {
+    const { authFinished } = useAuth();
     const user = useSelector((state) => state.user);
 
-    // Только если user полностью отсутствует - редирект
-    if (!user) {
+    if (!authFinished) {
         return <Loader />;
     }
 
-    // Если user есть, но login null - тоже ждем
     if (!user.login) {
-        return <Loader />;
+        return <Navigate to="/" />;
     }
 
     return children;

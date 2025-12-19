@@ -30,8 +30,8 @@ export const Autorization = () => {
     });
 
     const { loginHandler, serverError } = useLogin(); // кастомный хук для авторизации
-    const { user } = useAuth(); // Используем кастомный хук для получения пользователя
-    const role = user?.id;
+    const { user } = useAuth();
+
     const onSubmit = async ({ login, password }) => {
         loginHandler({ login, password });
     };
@@ -39,8 +39,8 @@ export const Autorization = () => {
     const formError = errors?.login?.message || errors?.password?.message;
     const errorMessage = formError || serverError;
 
-    if (role !== null) {
-        console.log("1", role);
+    if (user?.login) {
+        // ✅ Правильно!
         return <Navigate to="/todos" />;
     }
 

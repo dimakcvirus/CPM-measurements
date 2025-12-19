@@ -2,6 +2,7 @@ require("dotenv").config();
 const path = require("path");
 const express = require("express");
 const mongoose = require("mongoose");
+const cors = require("cors"); // Добавляем CORS
 const registerRoutes = require("./routes/register.routes");
 const todoRoutes = require("./routes/todos.routes");
 const authRoutes = require("./routes/auth.routes");
@@ -11,6 +12,13 @@ const usersRoutes = require("./routes/users.routes");
 const cookieParser = require("cookie-parser");
 const port = 3001;
 const app = express();
+
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+  })
+);
 
 app.use(cookieParser());
 app.use(express.json()); //по умолчанию express не может работать с json нужно написать это что бы он мог расшифровывать

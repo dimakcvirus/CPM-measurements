@@ -10,16 +10,10 @@ export const useLogin = () => {
     const loginHandler = async ({ login, password }) => {
         try {
             console.log("123", login, password);
-            const { error, user } = await request("/login", "POST", {
+            const { user } = await request("/login", "POST", {
                 login,
                 password,
             });
-
-            if (error) {
-                console.error("Ошибка при логине:", error);
-                setServerError(`Ошибка запроса:${error}`);
-                return;
-            }
 
             dispatch(setUser(user));
             sessionStorage.setItem("userData", JSON.stringify(user));

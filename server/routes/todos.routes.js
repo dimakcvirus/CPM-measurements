@@ -12,23 +12,34 @@ router.get("/todos", authorized, async (request, response) => {
 });
 
 //создаиение задачи
-router.post("/todos", async (request, response) => {
+router.post("/todos", authorized, async (request, response) => {
   try {
     const newTodo = await addTask(request.body);
-    response.send(newTodo);
-    response.json({ message: "добавлен" });
+    response.json({
+      message: "Задача добавлена",
+      task: newTodo,
+    });
   } catch (e) {
     response.status(500).json({ message: e.message });
   }
 });
 
 //удаление задачи
-router.delete("/todo/:id", async (req, res) => {
-  await Task.findByIdAndDelete(req.params.id);
-  res.json({ message: "Удалено" });
+router.delete("/todo/:id", authorized, async (req, res) => {
+  try {
+    const deletedTask = await Task.findByIdAndDelete(req.params.id);
+
+    if (!deletedTask) {
+      return res.status(404).json({ message: "Задача не найдена" });
+    }
+
+    res.json({ message: "Задача удалена" });
+  } catch (error) {
+    res.status(500).json({ message: "Ошибка при удалении задачи" });
+  }
 });
 //Редактирование таски
-router.put("/todo/:id/edit", async (req, res) => {
+router.put("/todo/:id/edit", authorized, async (req, res) => {
   const updateTask = await Task.findByIdAndUpdate(
     req.params.id,
     req.body, // данные из формы

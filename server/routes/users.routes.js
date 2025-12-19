@@ -25,9 +25,18 @@ router.put("/users/:id", authorized, async (req, res) => {
 
 //Удаление пользователя
 router.delete("/users/:id", authorized, async (req, res) => {
-  const id = req.params.id;
-  const deleted = await deleteUser(id);
-  console.log("lol", res.json(deleted));
+  try {
+    const id = req.params.id;
+    const deleted = await deleteUser(id);
+
+    if (!deleted) {
+      return res.status(404).json({ message: "Пользователь не найден" });
+    }
+
+    res.json({ message: "Пользователь удален" });
+  } catch (error) {
+    res.status(500).json({ message: "Ошибка при удалении пользователя" });
+  }
 });
 
 module.exports = router;
