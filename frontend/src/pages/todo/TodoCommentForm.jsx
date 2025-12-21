@@ -113,7 +113,7 @@ const TodoCommentFormContainer = ({
                     >
                         ×
                     </span>
-                    <img src={`http://localhost:3001${selectedImage}`} alt="" />
+                    <img src={`${import.meta.env.VITE_BASE_URL}${selectedImage}`} alt="" />
                 </div>
             )}
         </div>

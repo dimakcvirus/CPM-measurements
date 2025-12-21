@@ -56,9 +56,14 @@ router.delete("/todo/:id/image", authorized, async (req, res) => {
   const { imageUrl } = req.body; // ← исправить item на imageUrl
   try {
     // Удаляем файл с диска
-    const filePath = path.join(process.cwd(), imageUrl); // ← теперь imageUrl определен
+    const filePath = path.join('/usr/src/app/uploads', 'uploads', imageUrl.replace('/uploads/', ''));
+    console.log('Попытка удалить файл:', filePath);
+ 
     if (fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);
+      console.log('Файл удален:', filePath);
+    } else {
+      console.log('Файл не найден:', filePath);
     }
 
     // Удаляем из MongoDB через вашу функцию
@@ -66,6 +71,7 @@ router.delete("/todo/:id/image", authorized, async (req, res) => {
 
     res.json({ message: "Изображение удалено" });
   } catch (error) {
+    console.error('Ошибка при удалении изображения:', error);
     res.status(500).json({ message: error.message });
   }
 });
