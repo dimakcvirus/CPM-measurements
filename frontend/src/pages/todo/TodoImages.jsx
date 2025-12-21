@@ -7,12 +7,13 @@ const TodoImagesContainer = ({
     setSelectedImage,
     handleDeleteImage,
 }) => {
+	console.log("BASE_URL:", import.meta.env.VITE_BASE_URL);
     return (
         <div className={className}>
             {task.images.map((item) => (
                 <ImageWrapper key={item}>
                     <ImageItem
-                        src={`http://localhost:3001${item}`}
+                        src={`${import.meta.env.VITE_BASE_URL}${item}`}
                         alt=""
                         onClick={() => setSelectedImage(item)}
                     />

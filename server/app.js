@@ -9,12 +9,13 @@ const imagesRoutes = require("./routes/images.routes");
 const usersRoutes = require("./routes/users.routes");
 
 const cookieParser = require("cookie-parser");
-const port = 3001;
+const port = 3002;
 const app = express();
 
 app.use(cookieParser());
 app.use(express.json()); //по умолчанию express не может работать с json нужно написать это что бы он мог расшифровывать
-app.use("/uploads", express.static("uploads")); //что бы изображения были доступны по ссылке
+//что бы изображения были доступны по ссылке
+app.use("/uploads", express.static(path.join("/usr/src/app/uploads", "uploads")));
 app.use("/api", registerRoutes);
 app.use("/api", todoRoutes);
 app.use("/api", authRoutes);
