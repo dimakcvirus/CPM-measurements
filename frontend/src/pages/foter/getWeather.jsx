@@ -25,8 +25,6 @@ export const GetWeather = () => {
             setTemperature(Math.round(data.main.temp));
             setWeather(data.weather[0].description);
             setLoading(true);
-            console.log(data);
-            console.log({ city });
         };
         getWeather();
     }, []);

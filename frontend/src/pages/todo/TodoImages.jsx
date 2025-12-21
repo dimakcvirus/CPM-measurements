@@ -9,8 +9,8 @@ const TodoImagesContainer = ({
 }) => {
     return (
         <div className={className}>
-            {task.images.map((item) => (
-                <ImageWrapper key={item}>
+            {task.images.map((item, index) => (
+                <ImageWrapper key={`${task._id}-${item}-${index}`}>
                     <ImageItem
                         src={`http://localhost:3001${item}`}
                         alt=""

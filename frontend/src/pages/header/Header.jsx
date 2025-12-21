@@ -1,8 +1,7 @@
 import { useSelector, useDispatch } from "react-redux";
+import { logoutUserThunk } from "../../store/thunks/authThunks";
 import { useNavigate } from "react-router";
 import styled from "styled-components";
-import { logout } from "../../store/actions";
-import { request } from "../../utils/request";
 import { Link } from "react-router-dom";
 
 export const Header = ({ onOpenAddTask, buttonBlock }) => {
@@ -11,18 +10,12 @@ export const Header = ({ onOpenAddTask, buttonBlock }) => {
     const navigate = useNavigate();
 
     const handleLogout = () => {
-        request("/logout", "POST");
-        dispatch(logout()); // очищаем пользователя в Redux
-        sessionStorage.clear();
+        dispatch(logoutUserThunk()); // очищаем пользователя в Redux
         navigate("/"); // перенаправление на страницу входа
     };
-    // const handleBacl = () => {
-    //     console.log("lol");
-    // };
     const handleUser = () => {
         navigate("/users");
     };
-    console.log("user", user, buttonBlock);
     return (
         <Container>
             <LogoBlock>

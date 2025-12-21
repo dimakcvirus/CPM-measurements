@@ -1,7 +1,7 @@
 import styled from "styled-components";
-import { request } from "../../utils/request";
-import { deleteComment } from "../../store/actions/";
 import { useDispatch } from "react-redux";
+import { deleteComment } from "../../store/actions/deleteComment";
+import { deleteCommentThunk } from "../../store/thunks/todosThunks";
 
 const TodoCommentsContainer = ({ task, user, id }) => {
     const dispatch = useDispatch();
@@ -11,8 +11,7 @@ const TodoCommentsContainer = ({ task, user, id }) => {
             window.confirm("Вы уверены, что хотите удалить этот комментарий?")
         ) {
             try {
-                await request(`/todo/${id}/comment/${commentId}`, "DELETE");
-                dispatch(deleteComment(id, commentId));
+                await dispatch(deleteCommentThunk(id, commentId));
             } catch (error) {
                 console.error("Ошибка при удалении комментария:", error);
                 alert("Не удалось удалить комментарий");

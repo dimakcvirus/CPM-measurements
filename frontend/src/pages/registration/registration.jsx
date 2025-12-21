@@ -42,25 +42,11 @@ const RegistrationComponent = ({ className }) => {
         },
         resolver: yupResolver(regFormSchema),
     });
-    // const [serverError, setServerError] = useState(null);
-    // const [successMessage, setSuccessMesage] = useState(null);
-    // const navigate = useNavigate();
-    const { registrHandler, serverError, successMessage } = useRegistr();
-    const onSubmit = async ({ login, password }) => {
-        registrHandler({ login, password, reset });
 
-        // try {
-        //     const result = await request("/register", "POST", {
-        //         login,
-        //         password,
-        //     });
-        //     setServerError(null);
-        //     setSuccessMesage(result.message);
-        //     reset();
-        //     setTimeout(navigate("/"), 20000);
-        // } catch (err) {
-        //     setServerError(err.message);
-        // }
+    const { registrHandler, serverError, successMessage } = useRegistr();
+
+    const onSubmit = async ({ login, password }) => {
+        registrHandler({ login, password });
     };
     const formError =
         errors?.login?.message ||

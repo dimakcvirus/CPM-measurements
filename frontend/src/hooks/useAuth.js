@@ -23,8 +23,6 @@ export const useAuth = () => {
                 console.error("Ошибка при восстановлении пользователя:", error);
                 sessionStorage.removeItem("userData");
             }
-        } else {
-            console.log("useAuth - userData не найден в sessionStorage");
         }
         setAuthFinished(true);
     }, [dispatch]);

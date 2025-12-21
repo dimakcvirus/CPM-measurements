@@ -1,38 +1,33 @@
-import { request } from "../utils/request";
-import { useState } from "react";
-import { useNavigate } from "react-router";
-//import { setUser } from "../store/actions/setUser";
-import { setUser } from "../store/actions/set-user";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { registerUserThunk } from "../store/thunks/authThunks";
+import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 
 export const useRegistr = () => {
-    const [serverError, setServerError] = useState(null);
-    const [successMessage, setSuccessMesage] = useState(null);
-    const navigate = useNavigate();
     const dispatch = useDispatch();
+    const navigate = useNavigate();
 
-    const registrHandler = async ({ login, password, reset }) => {
-        try {
-            const result = await request("/register", "POST", {
-                login,
-                password,
-            });
+    // Получаем состояние из Redux
+    const {
+        isLoading,
+        error,
+        login: userLogin,
+    } = useSelector((state) => state.user);
 
-            setServerError(null);
-            setSuccessMesage(result.message);
-            reset();
-
-            const { user } = await request("/login", "POST", {
-                login,
-                password,
-            });
-            dispatch(setUser(user));
-            sessionStorage.setItem("userData", JSON.stringify(user));
-            navigate("/todos");
-        } catch (err) {
-            setServerError(err.message);
-            setSuccessMesage(null);
-        }
+    const registrHandler = ({ login, password }) => {
+        dispatch(registerUserThunk(login, password));
     };
-    return { registrHandler, serverError, successMessage };
+
+    useEffect(() => {
+        if (userLogin) {
+            navigate("/todos");
+        }
+    }, [userLogin, navigate]);
+
+    return {
+        registrHandler,
+        isLoading,
+        serverError: error,
+        successMessage: userLogin ? "Регистрация успешна!" : null,
+    };
 };
