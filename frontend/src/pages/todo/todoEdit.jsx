@@ -62,7 +62,7 @@ const TodoEditContainer = ({ className }) => {
                         {task.images.map((image, index) => (
                             <img
                                 key={index}
-                                src={`http://localhost:3001${image}`}
+                                src={`${import.meta.env.VITE_BASE_URL}${image}`}
                                 alt={`Изображение ${index + 1}`}
                                 onClick={() => setSelectedImage(image)}
                             />
@@ -149,7 +149,7 @@ const TodoEditContainer = ({ className }) => {
                         ×
                     </span>
                     <img
-                        src={`http://localhost:3001${selectedImage}`}
+                        src={`${process.env.REACT_APP_BASE_URL}${selectedImage}`}
                         alt="Полноэкранный просмотр"
                     />
                 </div>

@@ -70,7 +70,6 @@ const TodoCommentFormContainer = ({ className, id }) => {
                 </div>
                 {error && <ErrorText>Ошибка: {error}</ErrorText>}
             </div>
-            {/* Логика fullscreen-image остается без изменений, но я ее убрал для краткости */}
         </div>
     );
 };

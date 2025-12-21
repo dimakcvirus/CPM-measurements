@@ -70,12 +70,16 @@ router.delete("/todo/:id/image", authorized, async (req, res) => {
     const filePath = path.join(process.cwd(), imageUrl);
     if (fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);
+      console.log('Файл удален:', filePath);
+    } else {
+      console.log('Файл не найден:', filePath);
     }
 
     await deleteImage(id, imageUrl);
 
     res.json({ message: "Изображение удалено" });
   } catch (error) {
+    console.error('Ошибка при удалении изображения:', error);
     res.status(500).json({ message: error.message });
   }
 });
