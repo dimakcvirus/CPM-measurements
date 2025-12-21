@@ -1,9 +1,11 @@
 import styled from "styled-components";
 import { useEffect } from "react";
-import { fetchUsersFromServer } from "../../store/thunks/userThunks";
+import {
+    fetchUsersFromServer,
+    updateUserRoleThunk,
+    deleteUserThunk,
+} from "../../store/thunks/userThunks";
 import { useDispatch, useSelector } from "react-redux";
-import { updateUserRole, deleteUser } from "../../store/actions";
-import { request } from "../../utils/request";
 
 const UserListContainer = ({ className }) => {
     const dispatch = useDispatch();
@@ -17,21 +19,24 @@ const UserListContainer = ({ className }) => {
 
     const handleChanhe = async (id, e) => {
         const newRole = e.target.value;
-        dispatch(updateUserRole(id, newRole));
-
-        const response = await request(`/users/${id}`, "PUT", {
-            role: newRole,
-        });
+        try {
+            await dispatch(updateUserRoleThunk(id, newRole));
+        } catch (error) {
+            console.error("Ошибка при обновлении роли:", error);
+            alert("Не удалось обновить роль пользователя");
+        }
     };
     const handleDelete = async (id) => {
-        console.log("handleDelete", typeof id, id);
-        const index = users.findIndex((item) => {
-            return item._id === id;
-        });
-        dispatch(deleteUser(index));
-        console.log("удаление", users.splice(index, 1));
-
-        await request(`/users/${id}`, "DELETE");
+        if (
+            window.confirm("Вы уверены, что хотите удалить этого пользователя?")
+        ) {
+            try {
+                await dispatch(deleteUserThunk(id));
+            } catch (error) {
+                console.error("Ошибка при удалении пользователя:", error);
+                alert("Не удалось удалить пользователя");
+            }
+        }
     };
 
     return (

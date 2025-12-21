@@ -2,16 +2,15 @@ import styled from "styled-components";
 import { useDispatch, useSelector } from "react-redux";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { updateTodo } from "../../store/actions/updateTodo";
 import { useNavigate } from "react-router";
 import { Loader } from "../../components/loader/loader";
-import { request } from "../../utils/request";
+import { updateTodoThunk } from "../../store/thunks/todosThunks";
 
 const TodoEditContainer = ({ className }) => {
     const navigate = useNavigate();
     const { id } = useParams();
-    const todos = useSelector((state) => state.todo);
-    const task = todos.find((item) => item._id === id);
+    const todosState = useSelector((state) => state.todo);
+    const task = todosState.todos.find((item) => item._id === id);
     const dispatch = useDispatch();
     const [selectedImage, setSelectedImage] = useState(null);
 
@@ -45,12 +44,9 @@ const TodoEditContainer = ({ className }) => {
         setForm({ ...form, [e.target.name]: e.target.value });
     };
     const handleSave = async () => {
-        try {
-            const data = await request(`/todo/${id}/edit`, "PUT", form);
-            dispatch(updateTodo(data));
-            navigate(`/todos`);
-        } catch (err) {
-            console.error("Ошибка сохранения", err);
+        const success = await dispatch(updateTodoThunk(id, form));
+        if (success) {
+            navigate(`/todos`); // Переходим на список задач только в случае успеха
         }
     };
 

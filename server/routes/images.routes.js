@@ -8,57 +8,66 @@ const uploadFile = require("../middlewares/savedFile");
 const { deleteImage } = require("../controllers/images");
 
 // загрузка изображения на сервер
-router.post("/todo/:id/upload", uploadFile, authorized, async (req, res) => {
-  const { comment } = req.body;
-  const author = req.user.login; // Получаем имя автора из middleware authorized
+router.post("/todo/:id/upload", authorized, uploadFile, async (req, res) => {
+  try {
+    const { comment } = req.body;
+    const file = req.file;
 
-  // Если есть файл
-  let fileUrl = null;
-  if (req.file) {
-    fileUrl = `/uploads/${req.params.id}/${req.file.filename}`;
-  }
-
-  const updateData = {};
-
-  // Добавляем ссылку на файл, если есть
-  if (fileUrl) {
-    updateData.$push = { images: fileUrl };
-  }
-
-  // Добавляем комментарий с автором, если есть
-  if (comment && author) {
-    const commentObj = {
-      text: comment,
-      author: author,
-      createdAt: new Date(),
-    };
-    if (updateData.$push) {
-      updateData.$push.comments = commentObj;
-    } else {
-      updateData.$push = { comments: commentObj };
+    // 1. Проверяем, пришел ли хотя бы комментарий или файл
+    if (!file && !comment) {
+      return res
+        .status(400)
+        .json({ message: "Необходимо добавить файл или комментарий" });
     }
-  }
 
-  const updatedTodo = await Task.findByIdAndUpdate(req.params.id, updateData, {
-    new: true,
-  });
-  res.json({
-    message: "Данные обновлены",
-    fileUrl,
-    comment: comment ? { text: comment, author } : null,
-    updatedTodo,
-  });
+    const taskId = req.params.id;
+    const updates = {};
+    let fileUrl = null;
+
+    // 2. Если есть файл, формируем URL
+    if (file) {
+      fileUrl = `/uploads/${taskId}/${file.filename}`;
+      updates.$push = { images: fileUrl };
+    }
+
+    // 3. Если есть комментарий, добавляем его в массив comments
+    if (comment) {
+      const newComment = {
+        author: req.user.login, // req.user добавляется в middleware 'authorized'
+        text: comment,
+        createdAt: new Date(),
+      };
+      // Добавляем оператор $push, если его еще нет
+      if (!updates.$push) updates.$push = {};
+      updates.$push.comments = newComment;
+    }
+
+    // 4. Обновляем задачу в базе данных
+    const updatedTodo = await Task.findByIdAndUpdate(
+      taskId,
+      updates,
+      { new: true } // Эта опция вернет обновленный документ
+    );
+
+    // 5. Отправляем ответ клиенту
+    res.json({
+      message: "Контент успешно добавлен",
+      fileUrl: fileUrl, // Отправляем URL файла, если он был
+      updatedTodo: updatedTodo, // Отправляем всю обновленную задачу
+    });
+  } catch (error) {
+    console.error("Server Error:", error);
+    res.status(500).json({ message: "Ошибка на сервере" });
+  }
 });
 
 //Удаление изображения
 router.delete("/todo/:id/image", authorized, async (req, res) => {
   const { id } = req.params;
-  const { imageUrl } = req.body; // ← исправить item на imageUrl
+  const { imageUrl } = req.body;
   try {
     // Удаляем файл с диска
-    const filePath = path.join('/usr/src/app/uploads', 'uploads', imageUrl.replace('/uploads/', ''));
-    console.log('Попытка удалить файл:', filePath);
- 
+    const filePath = path.join(process.cwd(), imageUrl);
     if (fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);
       console.log('Файл удален:', filePath);
@@ -66,7 +75,6 @@ router.delete("/todo/:id/image", authorized, async (req, res) => {
       console.log('Файл не найден:', filePath);
     }
 
-    // Удаляем из MongoDB через вашу функцию
     await deleteImage(id, imageUrl);
 
     res.json({ message: "Изображение удалено" });

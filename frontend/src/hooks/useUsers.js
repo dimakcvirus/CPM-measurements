@@ -1,50 +1,33 @@
-import { useState, useEffect } from "react";
-import { useDispatch } from "react-redux";
-import { request } from "../utils/request";
-import { logout } from "../store/actions/logout";
+import { useDispatch, useSelector } from "react-redux";
+import {
+    fetchUsersFromServer,
+    updateUserRoleThunk,
+    deleteUserThunk,
+} from "../store/thunks/userThunks";
 
 /**
- * Кастомный хук для работы со списком пользователей
- * @returns {Object} Объект с пользователями и состоянием загрузки
+ * Кастомный хук для работы со списком пользователей через Redux
+ * @returns {Object} Объект с пользователями из Redux store и функциями для операций
  */
 export const useUsers = () => {
-    const [users, setUsers] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
     const dispatch = useDispatch();
 
-    useEffect(() => {
-        const fetchUsers = async () => {
-            try {
-                setLoading(true);
-                setError(null);
-                const usersData = await request("/users", "GET");
-                setUsers(usersData);
-            } catch (err) {
-                console.error("Ошибка при загрузке пользователей:", err.message);
-                setError(err.message);
-                
-                // Если ошибка авторизации - разлогиниваем и перенаправляем
-                if (err.status === 401) {
-                    dispatch(logout());
-                    sessionStorage.removeItem("userData");
-                }
-            } finally {
-                setLoading(false);
-            }
-        };
+    // Получаем данные из Redux store
+    const usersState = useSelector((state) => state.users);
+    const { users, isLoading, error } = usersState;
 
-        fetchUsers();
-    }, [dispatch]);
+    // Функция для загрузки пользователей
+    const loadUsers = () => {
+        dispatch(fetchUsersFromServer());
+    };
 
     // Функция для удаления пользователя
     const deleteUser = async (userId) => {
         try {
-            await request(`/users/${userId}`, "DELETE");
-            setUsers(users.filter(user => user._id !== userId));
+            await dispatch(deleteUserThunk(userId));
             return true;
-        } catch (err) {
-            setError(err.message);
+        } catch (error) {
+            console.error("Ошибка при удалении пользователя:", error);
             return false;
         }
     };
@@ -52,16 +35,22 @@ export const useUsers = () => {
     // Функция для обновления пользователя
     const updateUser = async (userId, userData) => {
         try {
-            const updatedUser = await request(`/users/${userId}`, "PUT", userData);
-            setUsers(users.map(user => 
-                user._id === userId ? updatedUser : user
-            ));
+            const updatedUser = await dispatch(
+                updateUserRoleThunk(userId, userData.role),
+            );
             return updatedUser;
-        } catch (err) {
-            setError(err.message);
+        } catch (error) {
+            console.error("Ошибка при обновлении пользователя:", error);
             return null;
         }
     };
 
-    return { users, loading, error, deleteUser, updateUser, setUsers };
+    return {
+        users,
+        loading: isLoading,
+        error,
+        loadUsers,
+        deleteUser,
+        updateUser,
+    };
 };

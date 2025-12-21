@@ -1,8 +1,8 @@
 import moment from "moment";
 import { useNavigate } from "react-router";
-import { request } from "../../utils/request";
 import { useDispatch } from "react-redux";
 import { removeTodo } from "../../store/actions/removeTodo";
+import { deleteTodoThunk } from "../../store/thunks/todosThunks";
 import styled from "styled-components";
 
 const TodoItemContainer = ({ item, className }) => {
@@ -20,8 +20,7 @@ const TodoItemContainer = ({ item, className }) => {
         e.stopPropagation(); // Останавливаем всплытие события
         if (window.confirm("Вы уверены, что хотите удалить эту задачу?")) {
             try {
-                await request(`/todo/${id}`, "DELETE");
-                dispatch(removeTodo(id));
+                await dispatch(deleteTodoThunk(id));
             } catch (error) {
                 console.error("Ошибка при удалении:", error);
                 alert("Не удалось удалить задачу");

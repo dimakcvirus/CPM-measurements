@@ -10,8 +10,8 @@ const TodoImagesContainer = ({
 	console.log("BASE_URL:", import.meta.env.VITE_BASE_URL);
     return (
         <div className={className}>
-            {task.images.map((item) => (
-                <ImageWrapper key={item}>
+            {task.images.map((item, index) => (
+                <ImageWrapper key={`${task._id}-${item}-${index}`}>
                     <ImageItem
                         src={`${import.meta.env.VITE_BASE_URL}${item}`}
                         alt=""

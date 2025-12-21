@@ -1,10 +1,9 @@
 import styled from "styled-components";
 import { Input } from "../../components/input/input";
 import { useForm } from "react-hook-form";
-import { addTodos } from "../../store/actions/addTask";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { request } from "../../utils/request";
+import { addTodoThunk, fetchTodosThunk } from "../../store/thunks/todosThunks";
 import { useDispatch, useSelector } from "react-redux";
 
 const addTaskSchema = yup.object({
@@ -31,13 +30,12 @@ const AddTaskContainer = ({ className, onOpenAddTask }) => {
             ...data,
             manager: currentUser,
         };
-        try {
-            const result = await request("/todos", "POST", newTask);
-            dispatch(addTodos(result));
+        const success = await dispatch(addTodoThunk(newTask));
+        if (success) {
             reset();
             onOpenAddTask();
-        } catch (error) {
-            console.error("Ошибка при добавлении задачи:", error);
+
+            dispatch(fetchTodosThunk());
         }
     };
 

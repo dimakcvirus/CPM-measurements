@@ -2,13 +2,13 @@ const bcrypt = require("bcrypt");
 const { generate } = require("../helpers/token");
 const User = require("../models/User");
 
-async function register(login, password) {
+async function register(login, password, role = "manager") {
   const existingUser = await User.findOne({ login });
   if (existingUser) {
     throw new Error("такой пользователь уже существует");
   }
   const passwordHash = await bcrypt.hash(password, 10);
-  const user = await User.create({ login, password: passwordHash });
+  const user = await User.create({ login, password: passwordHash, role });
   return { user };
 }
 

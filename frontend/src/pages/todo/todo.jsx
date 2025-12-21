@@ -2,14 +2,13 @@ import styled from "styled-components";
 import { useParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { useState } from "react";
-import { deleteImage } from "../../store/actions/";
 import { Loader } from "../../components/loader/loader";
 import { useTodos } from "../../hooks/useTodos";
-import { request } from "../../utils/request";
 import { useUser } from "../../hooks/useUser";
 import { TodoImages } from "./TodoImages";
 import { TodoComments } from "./TodoComments";
 import { TodoCommentForm } from "./TodoCommentForm";
+import { deleteImageThunk } from "../../store/thunks/todosThunks";
 
 const TodoContainer = ({ className }) => {
     const { id } = useParams();
@@ -19,7 +18,6 @@ const TodoContainer = ({ className }) => {
     const [selectedImage, setSelectedImage] = useState(null);
 
     const user = useUser();
-    console.log("pisos", user);
 
     // Ждем загрузки задач
     if (todosLoading) {
@@ -47,12 +45,8 @@ const TodoContainer = ({ className }) => {
     }
 
     const handleDeleteImage = async (id, item) => {
-        try {
-            await request(`/todo/${id}/image`, "DELETE", { imageUrl: item });
-            dispatch(deleteImage(id, item));
-        } catch (error) {
-            console.error("ошибка при удалении изображения", error);
-        }
+        // Просто диспатчим thunk
+        dispatch(deleteImageThunk(id, item));
     };
     return (
         <div className={className}>
@@ -198,8 +192,6 @@ export const Todo = styled(TodoContainer)`
         border: 1px solid #ccc;
         resize: vertical;
     }
-
-
 `;
 
 const EmptyComments = styled.p`

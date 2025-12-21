@@ -1,32 +1,30 @@
-import { request } from "../utils/request";
-import { useState } from "react";
-import { useDispatch } from "react-redux";
-import { setUser } from "../store/actions/set-user";
+import { useDispatch, useSelector } from "react-redux";
+import { loginUserThunk } from "../store/thunks/authThunks";
+import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 
 export const useLogin = () => {
-    const [serverError, setServerError] = useState(null);
     const dispatch = useDispatch();
+    const navigate = useNavigate();
 
-    const loginHandler = async ({ login, password }) => {
-        try {
-            console.log("123", login, password);
-            const { error, user } = await request("/login", "POST", {
-                login,
-                password,
-            });
+    // Получаем состояние из Redux
+    const {
+        isLoading,
+        error,
+        login: userLogin,
+    } = useSelector((state) => state.user);
 
-            if (error) {
-                console.error("Ошибка при логине:", error);
-                setServerError(`Ошибка запроса:${error}`);
-                return;
-            }
-
-            dispatch(setUser(user));
-            sessionStorage.setItem("userData", JSON.stringify(user));
-        } catch (e) {
-            setServerError(`Ошибка сервера:${e}`);
-        }
+    const loginHandler = ({ login, password }) => {
+        // Просто диспатчим thunk
+        dispatch(loginUserThunk(login, password));
     };
 
-    return { loginHandler, serverError };
+    // Эффект для редиректа после успешного логина
+    useEffect(() => {
+        if (userLogin) {
+            navigate("/todos");
+        }
+    }, [userLogin, navigate]);
+
+    return { loginHandler, isLoading, serverError: error };
 };

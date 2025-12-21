@@ -1,26 +1,33 @@
-import { request } from "../utils/request";
-import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useDispatch, useSelector } from "react-redux";
+import { registerUserThunk } from "../store/thunks/authThunks";
+import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 
 export const useRegistr = () => {
-    const [serverError, setServerError] = useState(null);
-    const [successMessage, setSuccessMesage] = useState(null);
+    const dispatch = useDispatch();
     const navigate = useNavigate();
 
-    const registrHandler = async ({ login, password, reset }) => {
-        console.log(login, password);
-        try {
-            const result = await request("/register", "POST", {
-                login,
-                password,
-            });
-            setServerError(null);
-            setSuccessMesage(result.message);
-            reset();
-            setTimeout(navigate("/"), 20000);
-        } catch (err) {
-            setServerError(err.message);
-        }
+    // Получаем состояние из Redux
+    const {
+        isLoading,
+        error,
+        login: userLogin,
+    } = useSelector((state) => state.user);
+
+    const registrHandler = ({ login, password }) => {
+        dispatch(registerUserThunk(login, password));
     };
-    return { registrHandler, serverError, successMessage };
+
+    useEffect(() => {
+        if (userLogin) {
+            navigate("/todos");
+        }
+    }, [userLogin, navigate]);
+
+    return {
+        registrHandler,
+        isLoading,
+        serverError: error,
+        successMessage: userLogin ? "Регистрация успешна!" : null,
+    };
 };
